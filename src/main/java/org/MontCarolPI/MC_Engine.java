@@ -6,10 +6,10 @@ import java.math.RoundingMode;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class MC_Engine {
-    private static final BigDecimal PI = new BigDecimal("3.141592653589793238462643383279502884");
-    private static final MathContext MC = MathContext.DECIMAL128;
     private static final double minRange = -1;
     private static final double maxRange = 1;
+    private static final BigDecimal PI = new BigDecimal("3.141592653589793238462643383279502884");
+    private static final MathContext MC = MathContext.DECIMAL128;
     private static final Integer scale = 15;
 
     private static BigDecimal getNextBigDecima(){
