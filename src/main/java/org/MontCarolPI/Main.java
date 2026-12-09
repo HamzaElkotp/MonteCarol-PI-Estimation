@@ -1,19 +1,30 @@
 package org.MontCarolPI;
-import java.math.BigDecimal;
 
-import static org.MontCarolPI.MC_Engine.*;
+import org.MontCarolPI.ExperimentConfig.ConfigReader;
+import org.MontCarolPI.ExperimentConfig.ExperimentConfig;
+import org.MontCarolPI.ConsoleUI.ConsoleUI;
+
+import java.util.Scanner;
+
 public class Main {
-    public static void main(String[] args) {
-//        System.out.println("Started");
-//        for(int i=0; i<1000; i++){
-//            Point<Double> dp = generateDoublePoint();
-//            Point<Double> bp = generateDoublePoint();
-//            if(dp.x() > 1.0 || dp.x() < -1.0 || dp.y()>1.0 || dp.y()<-1.0) System.out.println("Flaw Detected");
-//            else if(bp.x() > 1 || bp.x() < -1 || bp.y()>1 || bp.y()<-1) System.out.println("Flaw Detected");
-////            else continue;
-//            System.out.println(dp.x() + " " + dp.y());
-//            System.out.println(bp.x() + " " + bp.y());
-//            return;
+    public static void main(String[] args) throws InterruptedException {
+        int exit=1;
+        String tmp;
+        Scanner scanner = new Scanner(System.in);
+        while(exit!=0){
+
+            ConsoleUI ui = new ConsoleUI(scanner);
+            ConfigReader reader = new ConfigReader(ui);
+
+            ExperimentConfig config = reader.readConfig();
+
+            System.out.println("Enter 0 to exit, anything else to start a new experiment: ");
+            tmp = scanner.nextLine().trim();
+
+            try {
+                exit = Integer.parseInt(tmp);
+            } catch(NumberFormatException e){};
         }
+        System.out.println("Exiting...");
     }
 }
