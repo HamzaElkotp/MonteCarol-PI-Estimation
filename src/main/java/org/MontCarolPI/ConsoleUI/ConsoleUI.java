@@ -1,8 +1,9 @@
 package org.MontCarolPI.ConsoleUI;
 
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Scanner;
-import java.util.function.Predicate;
+import java.util.function.Consumer;
 
 import static org.MontCarolPI.ConsoleUI.ConsoleTheme.*;
 
@@ -15,6 +16,7 @@ public class ConsoleUI {
     }
 
     // ==================== BANNERS & HEADERS ====================
+
     public void printBanner(String title, String subtitle) {
         int width = 50;
         String border = "═".repeat(width);
@@ -28,46 +30,64 @@ public class ConsoleUI {
     }
 
     // ==================== INTERACTIVE PROMPTS ====================
-    public int promptInt(String label, String hint, int defaultVal) {
+
+    public int promptInt(String label, String hint, int defaultVal, Consumer<Integer> validator) {
         while (true) {
             printPromptHeader(label, hint, String.valueOf(defaultVal));
             String input = scanner.nextLine().trim();
 
-            if (input.isEmpty()) {
-                printInputAccepted(String.valueOf(defaultVal));
-                return defaultVal;
-            }
             try {
-                int val = Integer.parseInt(input);
-                if (val <= 0) throw new NumberFormatException();
+                int val = input.isEmpty() ? defaultVal : Integer.parseInt(input);
+                if (validator != null) validator.accept(val);
                 printInputAccepted(String.valueOf(val));
                 return val;
             } catch (NumberFormatException e) {
-                printError("Invalid input:", "Please enter a positive integer.");
+                printError("Invalid number:", "Please enter a valid integer.");
+            } catch (IllegalArgumentException e) {
+                printError("Invalid input:", e.getMessage());
             }
         }
     }
 
-    public String promptString(
-            String label,
-            String hint, String defaultVal,
-            Predicate<String> validator,
-            String errorMsg) {
+    public float promptFloat(String label, String hint, float defaultVal, Consumer<Float> validator) {
+        while (true) {
+            printPromptHeader(label, hint, String.valueOf(defaultVal));
+            String input = scanner.nextLine().trim();
+
+            try {
+                float val = input.isEmpty() ? defaultVal : Float.parseFloat(input);
+                if (validator != null) validator.accept(val);
+                printInputAccepted(String.valueOf(val));
+                return val;
+            } catch (NumberFormatException e) {
+                printError("Invalid number:", "Please enter a valid decimal number.");
+            } catch (IllegalArgumentException e) {
+                printError("Invalid input:", e.getMessage());
+            }
+        }
+    }
+
+    public String promptString(String label, String hint, String defaultVal, Consumer<String> validator) {
         while (true) {
             printPromptHeader(label, hint, defaultVal);
             String input = scanner.nextLine().trim();
 
-            if (input.isEmpty()) {
-                printInputAccepted(defaultVal);
-                return defaultVal;
+            try {
+                String val = input.isEmpty() ? defaultVal : input;
+                if (validator != null) validator.accept(val);
+                printInputAccepted(val);
+                return val;
+            } catch (IllegalArgumentException e) {
+                printError("Invalid input:", e.getMessage());
             }
-            if (validator != null && !validator.test(input)) {
-                printError("Invalid input:", errorMsg);
-                continue;
-            }
-            printInputAccepted(input);
-            return input;
         }
+    }
+
+    public <E extends Enum<E>> E promptEnum(String label, Class<E> enumClass) {
+        E[] constants = enumClass.getEnumConstants();
+        String[] names = Arrays.stream(constants).map(Enum::name).toArray(String[]::new);
+        String selected = promptChoice(label, names);
+        return Enum.valueOf(enumClass, selected);
     }
 
     public String promptChoice(String label, String[] options) {
@@ -93,6 +113,7 @@ public class ConsoleUI {
     }
 
     // ==================== LOADERS & ANIMATIONS ====================
+
     public void runSpinner(String message, int durationMs) throws InterruptedException {
         String[] frames = {"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"};
         long end = System.currentTimeMillis() + durationMs;
@@ -117,6 +138,7 @@ public class ConsoleUI {
     }
 
     // ==================== SUMMARY CARDS ====================
+
     public void printSummaryCard(String header, Map<String, String> rows) {
         String topBorder    = CYAN + "  ╭──────────────────────────────────────────────────╮" + RESET;
         String midDivider   = CYAN + "  ├──────────────────────────────────────────────────┤" + RESET;
@@ -135,6 +157,7 @@ public class ConsoleUI {
     }
 
     // ==================== PRIVATE FEEDBACK HELPERS ====================
+
     private void printPromptHeader(String label, String hint, String defaultVal) {
         System.out.printf("  %s❯%s %s%s%s %s(%s)%s %s[%s]%s: ",
                 CYAN, RESET, BOLD, label, RESET, DIM, hint, RESET, YELLOW, defaultVal, RESET);
