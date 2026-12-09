@@ -171,3 +171,4 @@ public class ConsoleUI {
         System.out.println("    " + RED + "✖ " + prefix + RESET + " " + detail);
     }
 }
+
