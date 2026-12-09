@@ -56,7 +56,7 @@ public class ConfigReader {
 
         float updateInterval = ui.promptFloat(
                 "Update Interval",
-                "UI refresh interval in milliseconds",
+                "Plot refresh interval in milliseconds",
                 0.5f,
                 ExperimentConfigValidator::validateUpdateInterval
         );
