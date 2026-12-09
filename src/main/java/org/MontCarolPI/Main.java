@@ -1,14 +1,23 @@
 package org.MontCarolPI;
 
+import org.MontCarolPI.ExperimentConfig.ConfigReader;
+import org.MontCarolPI.ExperimentConfig.ExperimentConfig;
+import org.MontCarolPI.ConsoleUI.ConsoleUI;
+
 import java.util.Scanner;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
         int exit=1;
         String tmp;
         Scanner scanner = new Scanner(System.in);
         while(exit!=0){
-            // run config reader
+
+            ConsoleUI ui = new ConsoleUI(scanner);
+            ConfigReader reader = new ConfigReader(ui);
+
+            ExperimentConfig config = reader.readConfig();
+
             System.out.println("Enter 0 to exit, anything else to start a new experiment: ");
             tmp = scanner.nextLine().trim();
 
