@@ -15,7 +15,6 @@ public class Main {
 
             ConsoleUI ui = new ConsoleUI(scanner);
             ConfigReader reader = new ConfigReader(ui);
-
             ExperimentConfig config = reader.readConfig();
 
             System.out.println("Enter 0 to exit, anything else to start a new experiment: ");
