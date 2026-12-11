@@ -18,6 +18,8 @@ public class Main {
 
             ExperimentConfig config = reader.readConfig();
 
+            new ExperimentRunner(config).run();
+
             System.out.println("Enter 0 to exit, anything else to start a new experiment: ");
             tmp = scanner.nextLine().trim();
 
@@ -26,5 +28,6 @@ public class Main {
             } catch(NumberFormatException e){};
         }
         System.out.println("Exiting...");
+        System.exit(0);
     }
 }
