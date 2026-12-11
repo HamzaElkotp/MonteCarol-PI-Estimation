@@ -1,7 +1,8 @@
-package org.MontCarolPI;
+package org.MontCarolPI.ExpermentEngines.Sequential;
 
-import static org.MontCarolPI.MC_Engine.*;
-import static org.MontCarolPI.TimeUtils.sleepInterval_ThreadAlloc;
+import org.MontCarolPI.ExpermentEngines.MonteCarlo.MC_Engine;
+import org.MontCarolPI.ExpermentEngines.MonteCarlo.Point;
+import org.MontCarolPI.TimeUtils;
 
 public class SequentialEngine {
     private long totalPoints;
@@ -26,6 +27,7 @@ public class SequentialEngine {
         }
         double ePI = MC_Engine.estimatePI(totalPoints, inPoints);
         double absDiff = MC_Engine.calculateAccuracy(ePI);
+        System.out.println(ePI + ""+absDiff);
         return new SeqEngineResult(ePI, absDiff, inPoints);
     }
 }
