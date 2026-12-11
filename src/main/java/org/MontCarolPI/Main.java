@@ -3,6 +3,7 @@ package org.MontCarolPI;
 import org.MontCarolPI.ExperimentConfig.ConfigReader;
 import org.MontCarolPI.ExperimentConfig.ExperimentConfig;
 import org.MontCarolPI.ConsoleUI.ConsoleUI;
+import org.MontCarolPI.ExperimentController.ExperimentController;
 
 import java.util.Scanner;
 
@@ -12,10 +13,10 @@ public class Main {
         String tmp;
         Scanner scanner = new Scanner(System.in);
         while(exit!=0){
-
-            ConsoleUI ui = new ConsoleUI(scanner);
+            ConsoleUI ui = new ConsoleUI(scanner); // should be singleton
             ConfigReader reader = new ConfigReader(ui);
             ExperimentConfig config = reader.readConfig();
+            ExperimentController ec = new ExperimentController(config);
 
             System.out.println("Enter 0 to exit, anything else to start a new experiment: ");
             tmp = scanner.nextLine().trim();
