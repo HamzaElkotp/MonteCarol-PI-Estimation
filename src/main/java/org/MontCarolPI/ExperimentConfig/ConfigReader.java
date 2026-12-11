@@ -1,6 +1,7 @@
 package org.MontCarolPI.ExperimentConfig;
 
 import org.MontCarolPI.ConsoleUI.ConsoleUI;
+import org.MontCarolPI.ExperimentController.RunType;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -21,7 +22,7 @@ public class ConfigReader {
                 "Configure your runtime parameters below. Press Enter for defaults."
         );
 
-        int totalPoints = ui.promptInt(
+        long totalPoints = ui.promptInt(
                 "Total Points",
                 "Number of experiment points",
                 1000,
@@ -42,10 +43,10 @@ public class ConfigReader {
                 ExperimentConfigValidator::validatePath
         );
 
-        ExperimentType runType = ui.promptEnum("Execution Type", ExperimentType.class);
+        RunType runType = ui.promptEnum("Execution Type", RunType.class);
 
         int defaultThreads = Math.max(2, Runtime.getRuntime().availableProcessors());
-        int threads = (runType == ExperimentType.SEQUENTIAL)
+        int threads = (runType == RunType.SEQUENTIAL)
                 ? 1
                 : ui.promptInt(
                 "Thread Count",
@@ -54,9 +55,9 @@ public class ConfigReader {
                 t -> validateRunTypeAndThreads(runType, t)
         );
 
-        float updateInterval = ui.promptFloat(
+        double updateInterval = ui.promptFloat(
                 "Update Interval",
-                "Plot refresh interval in milliseconds",
+                "Plot refresh interval in milliseconds (upon 5 digits after decimal point)",
                 0.5f,
                 ExperimentConfigValidator::validateUpdateInterval
         );
