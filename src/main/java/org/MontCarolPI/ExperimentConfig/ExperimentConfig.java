@@ -3,12 +3,12 @@ package org.MontCarolPI.ExperimentConfig;
 import static org.MontCarolPI.ExperimentConfig.ExperimentConfigValidator.*;
 
 public record ExperimentConfig(
-        int totalPoints,
+        long totalPoints,
         int runTimes,
         String path,
         ExperimentType runType,
         int threads,
-        float updateInterval,
+        double updateInterval,
         int plotWidth
 ) {
     public ExperimentConfig {

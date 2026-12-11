@@ -4,7 +4,7 @@ public final class ExperimentConfigValidator {
 
     private ExperimentConfigValidator() {}
 
-    public static void validateTotalPoints(int totalPoints) {
+    public static void validateTotalPoints(long totalPoints) {
         if (totalPoints <= 0)
             throw new IllegalArgumentException("Total points must be positive");
     }
@@ -27,8 +27,8 @@ public final class ExperimentConfigValidator {
             throw new IllegalArgumentException("Parallel or Benchmark run must have at least 2 threads");
     }
 
-    public static void validateUpdateInterval(float updateInterval) {
-        if (Float.isNaN(updateInterval) || updateInterval <= 0f)
+    public static void validateUpdateInterval(double updateInterval) {
+        if (Double.isNaN(updateInterval) || updateInterval <= 0f)
             throw new IllegalArgumentException("Update interval must be greater than 0");
     }
 
