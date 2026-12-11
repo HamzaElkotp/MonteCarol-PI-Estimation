@@ -4,10 +4,10 @@ import static org.MontCarolPI.MC_Engine.*;
 import static org.MontCarolPI.TimeUtils.sleepInterval_ThreadAlloc;
 
 public class SequentialEngine {
-    private int totalPoints;
+    private long totalPoints;
     private double updateInterval;
 
-    public SequentialEngine(int totalPoints, float updateInterval){
+    public SequentialEngine(long totalPoints, double updateInterval){
         this.totalPoints = totalPoints;
         this.updateInterval = updateInterval;
     }
@@ -25,8 +25,7 @@ public class SequentialEngine {
             }
         }
         double ePI = MC_Engine.estimatePI(totalPoints, inPoints);
-        double abdDiff = MC_Engine.calculateAccuracy(ePI);
-        return new SeqEngineResult(ePI, abdDiff, inPoints);
+        double absDiff = MC_Engine.calculateAccuracy(ePI);
+        return new SeqEngineResult(ePI, absDiff, inPoints);
     }
-
 }
