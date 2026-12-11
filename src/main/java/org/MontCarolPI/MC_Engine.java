@@ -13,7 +13,7 @@ public final class MC_Engine {
     private static final Integer scale = 15;
 
     private static BigDecimal getNextBigDecima(){
-        double randomDouble = ThreadLocalRandom.current().nextDouble(minRange, maxRange);
+        double randomDouble = ThreadLocalRandom.current().nextDouble(minRange, Math.nextUp(maxRange));
         return BigDecimal.valueOf(randomDouble).setScale(scale, RoundingMode.HALF_UP);
     }
 
@@ -23,8 +23,8 @@ public final class MC_Engine {
     public static Point<Double> generateDoublePoint() {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         return new Point<>(
-                random.nextDouble(minRange, maxRange),
-                random.nextDouble(minRange, maxRange)
+                random.nextDouble(minRange, Math.nextUp(maxRange)),
+                random.nextDouble(minRange, Math.nextUp(maxRange))
         );
     }
 
