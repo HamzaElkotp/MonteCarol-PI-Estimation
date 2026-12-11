@@ -1,6 +1,7 @@
 package org.MontCarolPI.ExperimentConfig;
 
 import org.MontCarolPI.ConsoleUI.ConsoleUI;
+import org.MontCarolPI.ExperimentController.RunType;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -42,10 +43,10 @@ public class ConfigReader {
                 ExperimentConfigValidator::validatePath
         );
 
-        ExperimentType runType = ui.promptEnum("Execution Type", ExperimentType.class);
+        RunType runType = ui.promptEnum("Execution Type", RunType.class);
 
         int defaultThreads = Math.max(2, Runtime.getRuntime().availableProcessors());
-        int threads = (runType == ExperimentType.SEQUENTIAL)
+        int threads = (runType == RunType.SEQUENTIAL)
                 ? 1
                 : ui.promptInt(
                 "Thread Count",

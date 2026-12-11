@@ -1,5 +1,7 @@
 package org.MontCarolPI.ExperimentConfig;
 
+import org.MontCarolPI.ExperimentController.RunType;
+
 public final class ExperimentConfigValidator {
 
     private ExperimentConfigValidator() {}
@@ -18,12 +20,12 @@ public final class ExperimentConfigValidator {
         if (path == null || path.isBlank()) throw new IllegalArgumentException("Path cannot be empty");
     }
 
-    public static void validateRunTypeAndThreads(ExperimentType runType, int threads) {
+    public static void validateRunTypeAndThreads(RunType runType, int threads) {
         if (runType == null)
             throw new IllegalArgumentException("Run type cannot be null");
-        if (runType == ExperimentType.SEQUENTIAL && threads != 1)
+        if (runType == RunType.SEQUENTIAL && threads != 1)
             throw new IllegalArgumentException("Sequential run must have a single thread");
-        if ((runType == ExperimentType.PARALLEL || runType == ExperimentType.BENCHMARK) && threads < 2)
+        if ((runType == RunType.PARALLEL || runType == RunType.BENCHMARK) && threads < 2)
             throw new IllegalArgumentException("Parallel or Benchmark run must have at least 2 threads");
     }
 

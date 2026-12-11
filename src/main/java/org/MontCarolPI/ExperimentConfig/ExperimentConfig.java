@@ -1,12 +1,14 @@
 package org.MontCarolPI.ExperimentConfig;
 
+import org.MontCarolPI.ExperimentController.RunType;
+
 import static org.MontCarolPI.ExperimentConfig.ExperimentConfigValidator.*;
 
 public record ExperimentConfig(
         long totalPoints,
         int runTimes,
         String path,
-        ExperimentType runType,
+        RunType runType,
         int threads,
         double updateInterval,
         int plotWidth
