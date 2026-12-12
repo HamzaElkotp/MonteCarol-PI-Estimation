@@ -13,8 +13,9 @@ public class SequentialEngine implements PiEstimator {
     public EstimationResult estimate(ExperimentConfig config){
         long hits = 0;
         long startTime = System.nanoTime();
+        Point<Double> pt;
         for(long i=0; i<config.totalPoints(); i++){
-            Point<Double> pt = MC_Engine.generateDoublePoint();
+            pt = MC_Engine.generateDoublePoint();
             hits += MC_Engine.isInsideCircle(pt) ? 1 : 0;
             // update the plot
 //            try{
