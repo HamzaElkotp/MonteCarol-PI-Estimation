@@ -1,6 +1,6 @@
 package org.MontCarolPI;
 
-public class TimeUtils {
+public final class TimeUtils {
     private TimeUtils() {}
 
     public static void sleepInterval_ThreadFree(double updateInterval) throws InterruptedException {
