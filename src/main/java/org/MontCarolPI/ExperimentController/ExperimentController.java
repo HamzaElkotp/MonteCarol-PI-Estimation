@@ -1,7 +1,7 @@
 package org.MontCarolPI.ExperimentController;
 
 import org.MontCarolPI.ExperimentConfig.ExperimentConfig;
-import org.MontCarolPI.ExpermentEngines.Sequential.SeqEngineResult;
+import org.MontCarolPI.ExpermentEngines.EstimationResult;
 import org.MontCarolPI.ExpermentEngines.Sequential.SequentialEngine;
 
 public class ExperimentController {
@@ -16,7 +16,7 @@ public class ExperimentController {
 
         } else if (config.runType()==RunType.SEQUENTIAL){
             SequentialEngine SeqEng = new SequentialEngine(config.totalPoints());
-            SeqEngineResult results = SeqEng.run();
+            EstimationResult results = SeqEng.run();
         } else if (config.runType()==RunType.PARALLEL){
 
         }
