@@ -1,6 +1,7 @@
 package org.MontCarolPI.ExpermentEngines.Sequential;
 
 import org.MontCarolPI.ExperimentConfig.ExperimentConfig;
+import org.MontCarolPI.ExperimentConfig.ExperimentConfigValidator;
 import org.MontCarolPI.ExpermentEngines.EstimationResult;
 import org.MontCarolPI.ExpermentEngines.MonteCarlo.MC_Engine;
 import org.MontCarolPI.ExpermentEngines.MonteCarlo.Point;
@@ -17,8 +18,10 @@ public class SequentialEngine implements PiEstimator {
 
     @Override
     public EstimationResult estimate(ExperimentConfig config){
+        ExperimentConfigValidator.validateFullConfig(config);
+
         long hits = 0;
-        long startTime = System.nanoTime();
+        final long startTime = System.nanoTime();
         Point<Double> pt;
         for(long i=0; i<config.totalPoints(); i++){
             pt = MC_Engine.generateDoublePoint();
