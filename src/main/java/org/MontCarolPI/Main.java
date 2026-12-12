@@ -18,8 +18,6 @@ public class Main {
             ExperimentConfig config = reader.readConfig();
             ExperimentController ec = new ExperimentController(config);
 
-            new ExperimentRunner(config).run();
-
             System.out.println("Enter 0 to exit, anything else to start a new experiment: ");
             tmp = scanner.nextLine().trim();
 
