@@ -1,4 +1,4 @@
-package org.MontCarolPI;
+package org.MontCarolPI.Utils;
 
 public final class TimeUtils {
     private TimeUtils() {}
