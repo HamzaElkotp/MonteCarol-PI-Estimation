@@ -1,35 +1,31 @@
 package org.MontCarolPI.ExpermentEngines.Sequential;
 
+import org.MontCarolPI.ExperimentConfig.ExperimentConfig;
 import org.MontCarolPI.ExpermentEngines.EstimationResult;
 import org.MontCarolPI.ExpermentEngines.MonteCarlo.MC_Engine;
 import org.MontCarolPI.ExpermentEngines.MonteCarlo.Point;
+import org.MontCarolPI.ExpermentEngines.PiEstimator;
 import org.MontCarolPI.TimeUtils;
 
-public class SequentialEngine {
-    private long totalPoints;
-    private double updateInterval;
+public class SequentialEngine implements PiEstimator {
 
-    public SequentialEngine(long totalPoints){
-        this.totalPoints = totalPoints;
-        this.updateInterval = updateInterval;
-    }
-
-    public EstimationResult run() {
+    @Override
+    public EstimationResult estimate(ExperimentConfig config){
         long hits = 0;
         long startTime = System.nanoTime();
-        for(int i=0; i<totalPoints; i++){
+        for(int i=0; i<config.totalPoints(); i++){
             Point<Double> pt = MC_Engine.generateDoublePoint();
             hits += MC_Engine.isInsideCircle(pt) ? 1 : 0;
             // update the plot
-            try{
-                TimeUtils.sleepInterval_ThreadAlloc(updateInterval);
-            } catch (InterruptedException e){
-                System.out.println("Could not sleep the thread. Maybe it drank some coffee (≧▽≦)");
-            }
+//            try{
+//                TimeUtils.sleepInterval_ThreadAlloc(updateInterval);
+//            } catch (InterruptedException e){
+//                System.out.println("Could not sleep the thread. Maybe it drank some coffee (≧▽≦)");
+//            }
         }
         long elapsedNanos = System.nanoTime() - startTime;
-        double ePI = MC_Engine.estimatePI(totalPoints, hits);
+        double ePI = MC_Engine.estimatePI(config.totalPoints(), hits);
         double absError = MC_Engine.calculateAccuracy(ePI);
-        return new EstimationResult(ePI, absError, hits, totalPoints, elapsedNanos);
+        return new EstimationResult(ePI, absError, hits, config.totalPoints(), elapsedNanos);
     }
 }
