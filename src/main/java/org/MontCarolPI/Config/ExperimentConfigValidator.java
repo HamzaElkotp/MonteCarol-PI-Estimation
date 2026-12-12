@@ -1,6 +1,6 @@
-package org.MontCarolPI.ExperimentConfig;
+package org.MontCarolPI.Config;
 
-import org.MontCarolPI.ExperimentController.RunType;
+import org.MontCarolPI.Experiment.RunType;
 
 public final class ExperimentConfigValidator {
 

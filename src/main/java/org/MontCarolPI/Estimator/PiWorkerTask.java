@@ -1,7 +1,7 @@
-package org.MontCarolPI.ExpermentEngines.Parallel;
+package org.MontCarolPI.Estimator;
 
-import org.MontCarolPI.ExpermentEngines.MonteCarlo.MC_Engine;
-import org.MontCarolPI.ExpermentEngines.MonteCarlo.Point;
+import org.MontCarolPI.MonteCarlo.MC_Engine;
+import org.MontCarolPI.MonteCarlo.Point;
 
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicBoolean;

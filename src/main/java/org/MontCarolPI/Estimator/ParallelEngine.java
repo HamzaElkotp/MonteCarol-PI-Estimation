@@ -1,11 +1,8 @@
-package org.MontCarolPI.ExpermentEngines.Parallel;
+package org.MontCarolPI.Estimator;
 
-import org.MontCarolPI.ExperimentConfig.ExperimentConfig;
-import org.MontCarolPI.ExperimentConfig.ExperimentConfigValidator;
-import org.MontCarolPI.ExpermentEngines.EstimationResult;
-import org.MontCarolPI.ExpermentEngines.MonteCarlo.MC_Engine;
-import org.MontCarolPI.ExpermentEngines.MonteCarlo.Point;
-import org.MontCarolPI.ExpermentEngines.PiEstimator;
+import org.MontCarolPI.Config.ExperimentConfig;
+import org.MontCarolPI.Config.ExperimentConfigValidator;
+import org.MontCarolPI.MonteCarlo.MC_Engine;
 
 import java.util.ArrayList;
 import java.util.List;

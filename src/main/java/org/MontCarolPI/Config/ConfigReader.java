@@ -1,12 +1,12 @@
-package org.MontCarolPI.ExperimentConfig;
+package org.MontCarolPI.Config;
 
 import org.MontCarolPI.ConsoleUI.ConsoleUI;
-import org.MontCarolPI.ExperimentController.RunType;
+import org.MontCarolPI.Experiment.RunType;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import static org.MontCarolPI.ExperimentConfig.ExperimentConfigValidator.*;
+import static org.MontCarolPI.Config.ExperimentConfigValidator.*;
 
 public class ConfigReader {
 

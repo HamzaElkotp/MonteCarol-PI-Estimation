@@ -1,4 +1,4 @@
-package org.MontCarolPI.ExpermentEngines;
+package org.MontCarolPI.Estimator;
 
 public record EstimationResult(
         double piEstimate,

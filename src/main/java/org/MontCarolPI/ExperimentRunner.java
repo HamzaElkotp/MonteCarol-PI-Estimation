@@ -12,8 +12,8 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import javafx.application.Platform;
 
-import org.MontCarolPI.ExperimentConfig.ExperimentConfig;
-import org.MontCarolPI.ExperimentConfig.ExperimentType;
+import org.MontCarolPI.Config.ExperimentConfig;
+import org.MontCarolPI.Config.ExperimentType;
 import org.MontCarolPI.GraphDrawer.ConvergenceChart;
 import org.MontCarolPI.GraphDrawer.GraphDrawer;
 

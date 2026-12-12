@@ -1,9 +1,9 @@
 package org.MontCarolPI;
 
-import org.MontCarolPI.ExperimentConfig.ConfigReader;
-import org.MontCarolPI.ExperimentConfig.ExperimentConfig;
+import org.MontCarolPI.Config.ConfigReader;
+import org.MontCarolPI.Config.ExperimentConfig;
 import org.MontCarolPI.ConsoleUI.ConsoleUI;
-import org.MontCarolPI.ExperimentController.ExperimentController;
+import org.MontCarolPI.Experiment.ExperimentController;
 
 import java.util.Scanner;
 

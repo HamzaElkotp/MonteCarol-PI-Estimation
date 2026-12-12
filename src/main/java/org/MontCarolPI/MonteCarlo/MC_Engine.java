@@ -1,4 +1,4 @@
-package org.MontCarolPI.ExpermentEngines.MonteCarlo;
+package org.MontCarolPI.MonteCarlo;
 
 import java.util.concurrent.ThreadLocalRandom;
 

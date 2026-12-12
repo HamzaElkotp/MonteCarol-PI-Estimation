@@ -1,11 +1,11 @@
-package org.MontCarolPI.ExperimentController;
+package org.MontCarolPI.Experiment;
 
-import org.MontCarolPI.ExperimentConfig.ExperimentConfig;
-import org.MontCarolPI.ExperimentConfig.ExperimentConfigValidator;
-import org.MontCarolPI.ExpermentEngines.EstimationResult;
-import org.MontCarolPI.ExpermentEngines.Parallel.ParallelEngine;
-import org.MontCarolPI.ExpermentEngines.PiEstimator;
-import org.MontCarolPI.ExpermentEngines.Sequential.SequentialEngine;
+import org.MontCarolPI.Config.ExperimentConfig;
+import org.MontCarolPI.Config.ExperimentConfigValidator;
+import org.MontCarolPI.Estimator.EstimationResult;
+import org.MontCarolPI.Estimator.ParallelEngine;
+import org.MontCarolPI.Estimator.PiEstimator;
+import org.MontCarolPI.Estimator.SequentialEngine;
 
 public class ExperimentController {
     private ExperimentConfig config;
