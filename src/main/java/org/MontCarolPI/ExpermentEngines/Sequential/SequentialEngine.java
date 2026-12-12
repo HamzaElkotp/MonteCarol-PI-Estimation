@@ -8,7 +8,7 @@ public class SequentialEngine {
     private long totalPoints;
     private double updateInterval;
 
-    public SequentialEngine(long totalPoints, double updateInterval){
+    public SequentialEngine(long totalPoints){
         this.totalPoints = totalPoints;
         this.updateInterval = updateInterval;
     }
