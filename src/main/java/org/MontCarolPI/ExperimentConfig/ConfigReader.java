@@ -29,20 +29,6 @@ public class ConfigReader {
                 ExperimentConfigValidator::validateTotalPoints
         );
 
-        int runTimes = ui.promptInt(
-                "Run Times",
-                "Iterations per experiment",
-                5,
-                ExperimentConfigValidator::validateRunTimes
-        );
-
-        String path = ui.promptString(
-                "Output Path",
-                "Where to save results JSON",
-                "./results/",
-                ExperimentConfigValidator::validatePath
-        );
-
         RunType runType = ui.promptEnum("Execution Type", RunType.class);
 
         int defaultThreads = Math.max(2, Runtime.getRuntime().availableProcessors());
@@ -62,21 +48,11 @@ public class ConfigReader {
                 ExperimentConfigValidator::validateUpdateInterval
         );
 
-        int plotWidth = ui.promptInt(
-                "Plot Width",
-                "Canvas width in pixels (min 50)",
-                800,
-                ExperimentConfigValidator::validatePlotWidth
-        );
-
         ExperimentConfig config = new ExperimentConfig(
                 totalPoints,
-                runTimes,
-                path,
                 runType,
                 threads,
-                updateInterval,
-                plotWidth
+                updateInterval
         );
 
         System.out.println();
@@ -90,12 +66,9 @@ public class ConfigReader {
     private void printSummary(ExperimentConfig config) {
         Map<String, String> summary = new LinkedHashMap<>();
         summary.put("Total Points",    String.valueOf(config.totalPoints()));
-        summary.put("Run Times",       String.valueOf(config.runTimes()));
-        summary.put("Output Path",     config.path());
         summary.put("Run Type",        config.runType().name());
         summary.put("Threads",         String.valueOf(config.threads()));
         summary.put("Update Interval", config.updateInterval() + "s");
-        summary.put("Plot Width",      config.plotWidth() + "px");
 
         ui.printSummaryCard("CONFIGURATION SUMMARY", summary);
     }
