@@ -24,4 +24,10 @@ public final class ExperimentConfigValidator {
         if (Double.isNaN(updateInterval) || updateInterval <= 0f)
             throw new IllegalArgumentException("Update interval must be greater than 0");
     }
+
+    public static void validateFullConfig(ExperimentConfig config){
+        validateTotalPoints(config.totalPoints());
+        validateRunTypeAndThreads(config.runType(), config.threads());
+        validateUpdateInterval(config.updateInterval());
+    }
 }
