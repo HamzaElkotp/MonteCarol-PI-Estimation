@@ -9,6 +9,12 @@ import org.MontCarolPI.TimeUtils;
 
 public class SequentialEngine implements PiEstimator {
 
+    private static final SequentialEngine INSTANCE = new SequentialEngine();
+
+    public SequentialEngine(){}
+
+    public static SequentialEngine getInstance() {return INSTANCE;}
+
     @Override
     public EstimationResult estimate(ExperimentConfig config){
         long hits = 0;
@@ -17,12 +23,6 @@ public class SequentialEngine implements PiEstimator {
         for(long i=0; i<config.totalPoints(); i++){
             pt = MC_Engine.generateDoublePoint();
             hits += MC_Engine.isInsideCircle(pt) ? 1 : 0;
-            // update the plot
-//            try{
-//                TimeUtils.sleepInterval_ThreadAlloc(updateInterval);
-//            } catch (InterruptedException e){
-//                System.out.println("Could not sleep the thread. Maybe it drank some coffee (≧▽≦)");
-//            }
         }
         long elapsedNanos = System.nanoTime() - startTime;
         double ePI = MC_Engine.estimatePI(config.totalPoints(), hits);

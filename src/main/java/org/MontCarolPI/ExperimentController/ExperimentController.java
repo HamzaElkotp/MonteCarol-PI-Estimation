@@ -19,9 +19,10 @@ public class ExperimentController {
         }
 
         PiEstimator estimator = switch (config.runType()){
-            case SEQUENTIAL -> new SequentialEngine();
+            case SEQUENTIAL -> SequentialEngine.getInstance();
             case PARALLEL -> new ParallelEngine();
-            case BENCHMARK -> throw new UnsupportedOperationException("Benchmark runner not wired yet.");
+            case BENCHMARK -> none;
+            default: throw new UnsupportedOperationException("Benchmark runner not wired yet.");
         };
 
         EstimationResult result = estimator.estimate(config);
