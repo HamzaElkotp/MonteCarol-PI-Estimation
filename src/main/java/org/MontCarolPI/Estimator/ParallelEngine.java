@@ -2,7 +2,7 @@ package org.MontCarolPI.Estimator;
 
 import org.MontCarolPI.Config.ExperimentConfig;
 import org.MontCarolPI.Config.ExperimentConfigValidator;
-import org.MontCarolPI.MonteCarlo.MC_Engine;
+import org.MontCarolPI.Utils.MonteCarloMath;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,8 +54,8 @@ public class ParallelEngine implements PiEstimator {
             pool.shutdownNow();
         }
         long elapsedNanos = System.nanoTime() - startTime;
-        double ePI = MC_Engine.estimatePI(config.totalPoints(), totalHitPoints);
-        double absError = MC_Engine.calculateAccuracy(ePI);
+        double ePI = MonteCarloMath.estimatePI(config.totalPoints(), totalHitPoints);
+        double absError = MonteCarloMath.calculateAccuracy(ePI);
         return new EstimationResult(ePI, absError, totalHitPoints, totalPoints, elapsedNanos);
     }
 }

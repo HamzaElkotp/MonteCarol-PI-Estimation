@@ -2,8 +2,8 @@ package org.MontCarolPI.Estimator;
 
 import org.MontCarolPI.Config.ExperimentConfig;
 import org.MontCarolPI.Config.ExperimentConfigValidator;
-import org.MontCarolPI.MonteCarlo.MC_Engine;
-import org.MontCarolPI.MonteCarlo.Point;
+import org.MontCarolPI.Utils.MonteCarloMath;
+import org.MontCarolPI.Utils.MonteCarloMath.Point;
 
 public class SequentialEngine implements PiEstimator {
 
@@ -19,14 +19,14 @@ public class SequentialEngine implements PiEstimator {
 
         long hits = 0;
         final long startTime = System.nanoTime();
-        Point<Double> pt;
+        Point pt;
         for(long i=0; i<config.totalPoints(); i++){
-            pt = MC_Engine.generateDoublePoint();
-            hits += MC_Engine.isInsideCircle(pt) ? 1 : 0;
+            pt = MonteCarloMath.generateDoublePoint();
+            hits += MonteCarloMath.isInsideCircle(pt) ? 1 : 0;
         }
         long elapsedNanos = System.nanoTime() - startTime;
-        double ePI = MC_Engine.estimatePI(config.totalPoints(), hits);
-        double absError = MC_Engine.calculateAccuracy(ePI);
+        double ePI = MonteCarloMath.estimatePI(config.totalPoints(), hits);
+        double absError = MonteCarloMath.calculateAccuracy(ePI);
         return new EstimationResult(ePI, absError, hits, config.totalPoints(), elapsedNanos);
     }
 }

@@ -1,29 +1,31 @@
-package org.MontCarolPI.MonteCarlo;
+package org.MontCarolPI.Utils;
 
 import java.util.concurrent.ThreadLocalRandom;
 
-public final class MC_Engine {
+public final class MonteCarloMath {
+    public record Point(Double x, Double y) {}
+
     private static final double minRange = -1;
     private static final double maxRange = 1;
 
-    private MC_Engine() {}
+    private MonteCarloMath() {}
 
     // Generate random Point using double
-    public static Point<Double> generateDoublePoint() {
+    public static Point generateDoublePoint() {
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        return new Point<>(
+        return new Point(
                 random.nextDouble(minRange, Math.nextUp(maxRange)),
                 random.nextDouble(minRange, Math.nextUp(maxRange))
         );
     }
 
     // Validate Point
-    public static boolean isInsideCircle(Point<? extends Number> point) {
+    public static boolean isInsideCircle(Point point) {
         if (point == null || point.x() == null || point.y() == null) {
             throw new IllegalArgumentException("Point cannot be null");
         }
-        double x = point.x().doubleValue();
-        double y = point.y().doubleValue();
+        double x = point.x();
+        double y = point.y();
         return x * x + y * y <= 1.0;
     }
 

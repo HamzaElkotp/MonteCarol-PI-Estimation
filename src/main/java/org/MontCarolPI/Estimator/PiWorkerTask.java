@@ -1,7 +1,7 @@
 package org.MontCarolPI.Estimator;
 
-import org.MontCarolPI.MonteCarlo.MC_Engine;
-import org.MontCarolPI.MonteCarlo.Point;
+import org.MontCarolPI.Utils.MonteCarloMath;
+import org.MontCarolPI.Utils.MonteCarloMath.Point;
 
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -25,10 +25,10 @@ public class PiWorkerTask implements Callable<Long> {
         }
 
         long hitPoints = 0;
-        Point<Double> pt;
+        Point pt;
         for(long i=0; i<pointsToThrow; i++){
-            pt = MC_Engine.generateDoublePoint();
-            hitPoints += MC_Engine.isInsideCircle(pt) ? 1 : 0;
+            pt = MonteCarloMath.generateDoublePoint();
+            hitPoints += MonteCarloMath.isInsideCircle(pt) ? 1 : 0;
         }
         return hitPoints;
     }
