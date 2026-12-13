@@ -22,10 +22,10 @@ public class ConfigReader {
                 "Configure your runtime parameters below. Press Enter for defaults."
         );
 
-        long totalPoints = ui.promptInt(
+        long totalPoints = ui.promptLong(
                 "Total Points",
                 "Number of experiment points",
-                1000,
+                1000L,
                 ExperimentConfigValidator::validateTotalPoints
         );
 
@@ -57,13 +57,19 @@ public class ConfigReader {
                 ExperimentConfigValidator::validateUpdateInterval
         );
 
+        boolean recordOnly = ui.promptBoolean(
+                "Store Experiment",
+                "Save this configuration to the experiment store? (y/n)",
+                false
+        );
+
         ExperimentConfig config = new ExperimentConfig(
                 totalPoints,
                 runType,
                 threads,
                 numTasks,
                 updateInterval,
-                false
+                recordOnly
         );
 
         System.out.println();
@@ -80,7 +86,8 @@ public class ConfigReader {
         summary.put("Run Type",        config.runType().name());
         summary.put("Threads",         String.valueOf(config.threads()));
         summary.put("Tasks",           String.valueOf(config.numTasks()));
-        summary.put("Update Interval", config.updateInterval() + "s");
+        summary.put("Update Interval", config.updateInterval() + " ms");
+        summary.put("Store Config",    config.recordOnly() ? "Yes (save)" : "No");
 
         ui.printSummaryCard("CONFIGURATION SUMMARY", summary);
     }
