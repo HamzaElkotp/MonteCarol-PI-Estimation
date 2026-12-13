@@ -4,6 +4,7 @@ import org.MontCarolPI.Estimator.ConvergencePoint;
 import org.MontCarolPI.Estimator.EstimationResult;
 import org.MontCarolPI.Estimator.SamplePoint;
 import org.MontCarolPI.Experiment.RunType;
+import org.MontCarolPI.Utils.MonteCarloMath;
 
 import javax.swing.*;
 import java.awt.*;
@@ -16,7 +17,7 @@ public final class ConvergenceChartPanel extends JPanel {
     private static final double MIN_EXP = 1.0;
     private static final double MAX_EXP = 7.0;
     private static final double MIN_Y = 2.5;
-    private static final double MAX_Y = 3.8;
+    private static final double MAX_Y = 4.0;
     private static final Color GRID_COLOR = new Color(235, 235, 235);
     private static final Color LINE_COLOR = new Color(25, 45, 210);
 
@@ -118,7 +119,7 @@ public final class ConvergenceChartPanel extends JPanel {
             ms = result.elapsedNanos() / 1_000_000L;
         } else if (observedPoints > 0) {
             displayN = observedPoints;
-            displayPi = 4.0 * insideCircle / observedPoints;
+            displayPi = MonteCarloMath.estimatePI(observedPoints, insideCircle);
             err = Math.abs(Math.PI - displayPi);
             ms = Math.max(0L, (System.nanoTime() - startTimeNanos) / 1_000_000L);
         } else {
