@@ -11,6 +11,16 @@ public final class ExperimentConfigValidator {
             throw new IllegalArgumentException("Total points must be positive");
     }
 
+    public static void validateThread(int threads) {
+        if (threads < 1)
+            throw new IllegalArgumentException("threads must be at least 1.");
+    }
+
+    public static void validateNumTasks(int numTasks) {
+        if (numTasks < 1)
+            throw new IllegalArgumentException("numTasks must be at least 1.");
+    }
+
     public static void validateRunTypeAndThreads(RunType runType, int threads) {
         if (runType == null)
             throw new IllegalArgumentException("Run type cannot be null");
@@ -27,6 +37,8 @@ public final class ExperimentConfigValidator {
 
     public static void validateFullConfig(ExperimentConfig config){
         validateTotalPoints(config.totalPoints());
+        validateThread(config.threads());
+        validateNumTasks(config.numTasks());
         validateRunTypeAndThreads(config.runType(), config.threads());
         validateUpdateInterval(config.updateInterval());
     }

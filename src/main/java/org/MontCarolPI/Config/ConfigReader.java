@@ -41,6 +41,15 @@ public class ConfigReader {
                 t -> validateRunTypeAndThreads(runType, t)
         );
 
+        int numTasks = (runType == RunType.SEQUENTIAL)
+                ? 1
+                : ui.promptInt(
+                "Task Count",
+                "Total tasks to split the experiment into",
+                threads,
+                ExperimentConfigValidator::validateNumTasks
+        );
+
         double updateInterval = ui.promptFloat(
                 "Update Interval",
                 "Plot refresh interval in milliseconds (upon 5 digits after decimal point)",
@@ -52,6 +61,7 @@ public class ConfigReader {
                 totalPoints,
                 runType,
                 threads,
+                numTasks,
                 updateInterval
         );
 
@@ -68,6 +78,7 @@ public class ConfigReader {
         summary.put("Total Points",    String.valueOf(config.totalPoints()));
         summary.put("Run Type",        config.runType().name());
         summary.put("Threads",         String.valueOf(config.threads()));
+        summary.put("Tasks",           String.valueOf(config.numTasks()));
         summary.put("Update Interval", config.updateInterval() + "s");
 
         ui.printSummaryCard("CONFIGURATION SUMMARY", summary);

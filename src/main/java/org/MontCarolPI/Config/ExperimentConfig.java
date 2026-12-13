@@ -8,11 +8,10 @@ public record ExperimentConfig(
         long totalPoints,
         RunType runType,
         int threads,
+        int numTasks,
         double updateInterval
 ) {
     public ExperimentConfig {
-        validateTotalPoints(totalPoints);
-        validateRunTypeAndThreads(runType, threads);
-        validateUpdateInterval(updateInterval);
+        validateFullConfig(this);
     }
 }

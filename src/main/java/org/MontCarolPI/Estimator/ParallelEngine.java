@@ -26,15 +26,16 @@ public class ParallelEngine implements PiEstimator {
         final long startTime = System.nanoTime();
 
         final long totalPoints = config.totalPoints();
-        final int workers = (int)Math.min(config.threads(), totalPoints);
+        final int taskCount = (int)Math.min(config.numTasks(), totalPoints);
+        final int poolSize = (int)Math.min(config.threads(), taskCount);
 
-        final long taskSize = totalPoints / workers;
-        long rem = totalPoints % workers;
+        final long baseTaskSize = totalPoints / taskCount;
+        long rem = totalPoints % taskCount;
 
-        ExecutorService pool = Executors.newFixedThreadPool(workers);
-        List<PiWorkerTask> tasks = new ArrayList<>(workers);
-        for(int i=0; i<workers; i++){
-            long finalTaskSize = taskSize;
+        ExecutorService pool = Executors.newFixedThreadPool(poolSize);
+        List<PiWorkerTask> tasks = new ArrayList<>(taskCount);
+        for(int i=0; i<taskCount; i++){
+            long finalTaskSize = baseTaskSize;
             if(rem>0){
                 finalTaskSize++; rem--;
             }
