@@ -9,7 +9,8 @@ public record ExperimentConfig(
         RunType runType,
         int threads,
         int numTasks,
-        double updateInterval
+        double updateInterval,
+        boolean recordOnly
 ) {
     public ExperimentConfig {
         validateFullConfig(this);

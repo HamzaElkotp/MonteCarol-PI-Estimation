@@ -62,7 +62,8 @@ public class ConfigReader {
                 runType,
                 threads,
                 numTasks,
-                updateInterval
+                updateInterval,
+                false
         );
 
         System.out.println();

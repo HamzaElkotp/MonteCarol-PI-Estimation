@@ -1,49 +1,46 @@
 package org.MontCarolPI.ui;
 
-import org.MontCarolPI.config.SimulationConfig;
-import org.MontCarolPI.experiment.ExperimentResult;
-import org.MontCarolPI.experiment.PiExperimentRunner;
-import org.MontCarolPI.experiment.VisualizationDataService;
-import org.MontCarolPI.store.ExperimentStore;
-import org.MontCarolPI.validation.InputValidator;
+import org.MontCarolPI.Config.ExperimentConfig;
+import org.MontCarolPI.Config.ExperimentConfigValidator;
+import org.MontCarolPI.Estimator.EstimationResult;
+import org.MontCarolPI.Estimator.SamplePoint;
+import org.MontCarolPI.Experiment.ExperimentController;
+import org.MontCarolPI.Experiment.RunType;
+import org.MontCarolPI.GuiBatchBuffer;
+import org.MontCarolPI.SimulationListener;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.List;
-import java.util.Map;
 
 public final class PiExperimentGui extends JFrame {
 
+    private static final int BUFFER_MAX_BATCHES = 256;
+    private static final int MAX_BATCHES_PER_TICK = 64;
+
     private static PiExperimentGui instance;
 
-    private final PiExperimentRunner runner;
-    private final Map<Integer, SimulationConfig> activeConfigs;
-
-    private final JTextField idField = new JTextField("1", 4);
-    private final JTextField pointsField = new JTextField("600000000", 11);
-    private final JTextField threadsField = new JTextField("1", 4);
+    private final JTextField pointsField = new JTextField("1000000", 11);
+    private final JTextField threadsField = new JTextField("4", 4);
     private final JCheckBox parallelCheck = new JCheckBox("Parallel", true);
     private final JCheckBox recordOnlyCheck = new JCheckBox("Record Only", false);
     private final JButton runBtn = new JButton("Run Experiment");
     private final JLabel statusLabel = new JLabel("Ready");
 
     private final ScatterPlotPanel scatterPanel = new ScatterPlotPanel();
-    private final ConvergenceChartPanel chartPanel = new ConvergenceChartPanel();
+    // private final ConvergenceChartPanel chartPanel = new ConvergenceChartPanel();
 
-    private PiExperimentGui(PiExperimentRunner runner, Map<Integer, SimulationConfig> activeConfigs) {
+    private PiExperimentGui() {
         super("Monte Carlo Pi Experiment");
-        this.runner = runner;
-        this.activeConfigs = activeConfigs;
         setupLayout();
-        loadSelectedConfig();
     }
 
-    public static void open(PiExperimentRunner runner, Map<Integer, SimulationConfig> activeConfigs) {
+    public static void open() {
         SwingUtilities.invokeLater(() -> {
             if (instance == null || !instance.isDisplayable()) {
-                instance = new PiExperimentGui(runner, activeConfigs);
+                instance = new PiExperimentGui();
                 instance.addWindowListener(new WindowAdapter() {
                     @Override
                     public void windowClosed(WindowEvent e) {
@@ -66,8 +63,6 @@ public final class PiExperimentGui extends JFrame {
         topBar.setBackground(new Color(242, 242, 242));
         topBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(215, 215, 215)));
 
-        topBar.add(new JLabel("Exp ID:"));
-        topBar.add(idField);
         topBar.add(new JLabel("Total Points:"));
         topBar.add(pointsField);
         topBar.add(new JLabel("Threads:"));
@@ -77,11 +72,11 @@ public final class PiExperimentGui extends JFrame {
         topBar.add(runBtn);
         topBar.add(statusLabel);
 
-        JPanel vizPanel = new JPanel(new GridLayout(1, 2, 16, 0));
+        JPanel vizPanel = new JPanel(new GridLayout(1, 1, 16, 0));
         vizPanel.setBackground(Color.WHITE);
         vizPanel.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
         vizPanel.add(scatterPanel);
-        vizPanel.add(chartPanel);
+        // vizPanel.add(chartPanel);
 
         add(topBar, BorderLayout.NORTH);
         add(vizPanel, BorderLayout.CENTER);
@@ -95,39 +90,73 @@ public final class PiExperimentGui extends JFrame {
     }
 
     private void onRunClicked() {
-        SimulationConfig config;
+        ExperimentConfig config;
         try {
-            config = InputValidator.parseConfigForm(
-                    idField.getText(),
-                    pointsField.getText(),
-                    threadsField.getText(),
-                    parallelCheck.isSelected(),
-                    recordOnlyCheck.isSelected()
-            );
+            long totalPoints = Long.parseLong(pointsField.getText().trim());
+            int threads = Integer.parseInt(threadsField.getText().trim());
+            RunType runType = parallelCheck.isSelected() ? RunType.PARALLEL : RunType.SEQUENTIAL;
+            int numTasks = runType == RunType.SEQUENTIAL ? 1 : Math.max(1, threads);
+            double updateInterval = 16.0;
+            boolean recordOnly = recordOnlyCheck.isSelected();
+
+            ExperimentConfigValidator.validateTotalPoints(totalPoints);
+            ExperimentConfigValidator.validateThread(threads);
+            ExperimentConfigValidator.validateNumTasks(numTasks);
+            ExperimentConfigValidator.validateRunTypeAndThreads(runType, threads);
+            ExperimentConfigValidator.validateUpdateInterval(updateInterval);
+
+            config = new ExperimentConfig(totalPoints, runType, threads, numTasks, updateInterval, recordOnly);
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Please enter valid numeric values.", "Invalid Input", JOptionPane.ERROR_MESSAGE);
+            return;
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Invalid Input", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
-        runner.applyConfigs(List.of(config));
-        activeConfigs.put(config.getExperimentId(), config);
         runBtn.setEnabled(false);
-        statusLabel.setText("Running #" + config.getExperimentId() + "...");
+        statusLabel.setText("Running...");
+        scatterPanel.clear();
 
-        new SwingWorker<ExperimentResult, Void>() {
+        final GuiBatchBuffer buffer = config.recordOnly() ? null : new GuiBatchBuffer(BUFFER_MAX_BATCHES, true);
+        final SimulationListener listener = config.recordOnly() ? SimulationListener.NO_OP : buffer;
+        final Timer drainTimer;
+        if (buffer != null) {
+            int delayMs = Math.max(1, (int) Math.round(config.updateInterval()));
+            drainTimer = new Timer(delayMs, e -> {
+                List<SamplePoint[]> batches = buffer.drainAvailable(MAX_BATCHES_PER_TICK);
+                if (!batches.isEmpty()) {
+                    scatterPanel.appendPoints(batches);
+                }
+            });
+            drainTimer.start();
+        } else {
+            drainTimer = null;
+        }
+
+        new SwingWorker<EstimationResult, Void>() {
             @Override
-            protected ExperimentResult doInBackground() {
-                ExperimentStore.OutcomeRecord stored = runner.runExperiment(config.getExperimentId());
-                return VisualizationDataService.buildResult(config, stored);
+            protected EstimationResult doInBackground() {
+                ExperimentController controller = new ExperimentController(config, false);
+                return controller.run(listener);
             }
 
             @Override
             protected void done() {
+                if (drainTimer != null) {
+                    drainTimer.stop();
+                }
+                if (buffer != null) {
+                    List<SamplePoint[]> remaining = buffer.drainAvailable(Integer.MAX_VALUE);
+                    if (!remaining.isEmpty()) {
+                        scatterPanel.appendPoints(remaining);
+                    }
+                }
                 try {
-                    ExperimentResult res = get();
-                    scatterPanel.setPoints(res.visualPoints());
-                    chartPanel.setResult(res);
-                    statusLabel.setText("Done (#" + res.experimentId() + ", " + res.runTimeMs() + " ms)");
+                    EstimationResult res = get();
+                    // chartPanel.setResult(res);
+                    long ms = res.elapsedNanos() / 1_000_000L;
+                    statusLabel.setText(String.format("Done (π ≈ %.6f, %d ms)", res.piEstimate(), ms));
                 } catch (Exception ex) {
                     Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
                     statusLabel.setText("Failed");
@@ -137,19 +166,5 @@ public final class PiExperimentGui extends JFrame {
                 }
             }
         }.execute();
-    }
-
-    private void loadSelectedConfig() {
-        try {
-            int id = InputValidator.parsePositiveInt(idField.getText(), "Experiment ID");
-            SimulationConfig existing = activeConfigs.get(id);
-            if (existing != null) {
-                pointsField.setText(Long.toString(existing.getTotalPoints()));
-                threadsField.setText(Integer.toString(existing.getNumThreads()));
-                parallelCheck.setSelected(existing.isParallel());
-                recordOnlyCheck.setSelected(existing.isRecordOnly());
-            }
-        } catch (IllegalArgumentException ignored) {
-        }
     }
 }

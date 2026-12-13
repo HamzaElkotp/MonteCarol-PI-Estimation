@@ -1,25 +1,66 @@
 package org.MontCarolPI.ui;
 
-import org.MontCarolPI.experiment.ExperimentResult.SamplePoint;
+import org.MontCarolPI.Estimator.SamplePoint;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
 
 public final class ScatterPlotPanel extends JPanel {
 
     private static final Color INSIDE_COLOR = new Color(25, 45, 210);
     private static final Color OUTSIDE_COLOR = new Color(220, 35, 35);
+    private static final int MAX_VISUAL_POINTS = 60_000;
 
-    private List<SamplePoint> points = List.of();
+    private final List<SamplePoint> points = new ArrayList<>();
 
     public ScatterPlotPanel() {
         setBackground(Color.WHITE);
     }
 
     public void setPoints(List<SamplePoint> points) {
-        this.points = points != null ? points : List.of();
+        this.points.clear();
+        if (points != null) {
+            int limit = Math.min(points.size(), MAX_VISUAL_POINTS);
+            for (int i = 0; i < limit; i++) {
+                this.points.add(points.get(i));
+            }
+        }
         repaint();
+    }
+
+    public void clear() {
+        points.clear();
+        repaint();
+    }
+
+    public void appendPoints(List<SamplePoint[]> batches) {
+        if (batches == null || batches.isEmpty() || points.size() >= MAX_VISUAL_POINTS) {
+            return;
+        }
+        boolean added = false;
+        for (SamplePoint[] batch : batches) {
+            if (batch == null) {
+                continue;
+            }
+            for (SamplePoint p : batch) {
+                if (p == null) {
+                    continue;
+                }
+                if (points.size() >= MAX_VISUAL_POINTS) {
+                    break;
+                }
+                points.add(p);
+                added = true;
+            }
+            if (points.size() >= MAX_VISUAL_POINTS) {
+                break;
+            }
+        }
+        if (added) {
+            repaint();
+        }
     }
 
     @Override

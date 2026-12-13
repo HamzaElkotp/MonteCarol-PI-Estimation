@@ -6,24 +6,31 @@ import org.MontCarolPI.Estimator.EstimationResult;
 import org.MontCarolPI.Estimator.ParallelEngine;
 import org.MontCarolPI.Estimator.PiEstimator;
 import org.MontCarolPI.Estimator.SequentialEngine;
+import org.MontCarolPI.SimulationListener;
 
 public class ExperimentController {
-    private ExperimentConfig config;
+    private final ExperimentConfig config;
 
-    public ExperimentController(ExperimentConfig config){
-        this.config = config;
-        this.run();
+    public ExperimentController(ExperimentConfig config) {
+        this(config, true);
     }
-    private void run(){
+
+    public ExperimentController(ExperimentConfig config, boolean autoRun) {
+        this.config = config;
+        if (autoRun) {
+            this.run(SimulationListener.NO_OP);
+        }
+    }
+
+    public EstimationResult run(SimulationListener listener) {
         ExperimentConfigValidator.validateFullConfig(config);
 
-        PiEstimator estimator = switch (config.runType()){
+        PiEstimator estimator = switch (config.runType()) {
             case SEQUENTIAL -> SequentialEngine.getInstance();
             case PARALLEL -> ParallelEngine.getInstance();
-            case BENCHMARK -> none;
-            default: throw new UnsupportedOperationException("Benchmark runner not wired yet.");
+            case BENCHMARK -> throw new UnsupportedOperationException("Benchmark runner not wired yet.");
         };
 
-        EstimationResult result = estimator.estimate(config);
+        return estimator.estimate(config, listener != null ? listener : SimulationListener.NO_OP);
     }
 }

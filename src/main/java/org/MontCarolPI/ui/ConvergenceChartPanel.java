@@ -1,8 +1,7 @@
 package org.MontCarolPI.ui;
 
-import org.MontCarolPI.experiment.ExperimentResult;
-import org.MontCarolPI.experiment.ExperimentResult.ConvergencePoint;
-import org.MontCarolPI.experiment.VisualizationDataService;
+import org.MontCarolPI.Estimator.ConvergencePoint;
+import org.MontCarolPI.Estimator.EstimationResult;
 
 import javax.swing.*;
 import java.awt.*;
@@ -13,16 +12,18 @@ public final class ConvergenceChartPanel extends JPanel {
 
     private static final double MIN_EXP = 1.0;
     private static final double MAX_EXP = 7.0;
+    private static final double MIN_Y = 2.5;
+    private static final double MAX_Y = 3.8;
     private static final Color GRID_COLOR = new Color(235, 235, 235);
     private static final Color LINE_COLOR = new Color(25, 45, 210);
 
-    private ExperimentResult result;
+    private EstimationResult result;
 
     public ConvergenceChartPanel() {
         setBackground(Color.WHITE);
     }
 
-    public void setResult(ExperimentResult result) {
+    public void setResult(EstimationResult result) {
         this.result = result;
         repaint();
     }
@@ -57,9 +58,9 @@ public final class ConvergenceChartPanel extends JPanel {
     private void drawHeader(Graphics2D g2, int width, int left) {
         long displayN = result != null ? result.totalPoints() : 10_000_000L;
         double displayPi = result != null ? result.piEstimate() : Math.PI;
-        String mode = result != null ? (result.parallel() ? "Parallel" : "Sequential") : "Parallel";
+        String mode = "N/A"; // result != null ? (result.parallel() ? "Parallel" : "Sequential") : "Parallel";
         double err = result != null ? result.absError() : 0.0;
-        long ms = result != null ? result.runTimeMs() : 0L;
+        long ms = result != null ? result.elapsedNanos() / 1_000_000L : 0L;
 
         g2.setColor(new Color(45, 45, 45));
         g2.setFont(new Font("Serif", Font.PLAIN, 22));
@@ -85,8 +86,8 @@ public final class ConvergenceChartPanel extends JPanel {
             g2.drawString(tick, gx - fm.stringWidth(tick) / 2, bottom + 16);
         }
 
-        double minY = VisualizationDataService.MIN_Y;
-        double maxY = VisualizationDataService.MAX_Y;
+        double minY = MIN_Y;
+        double maxY = MAX_Y;
         for (int i = 0; i <= 10; i++) {
             double yVal = minY + (i / 10.0) * (maxY - minY);
             int gy = bottom - (int) Math.round(((yVal - minY) / (maxY - minY)) * plotH);
@@ -102,8 +103,8 @@ public final class ConvergenceChartPanel extends JPanel {
     }
 
     private void drawPiLine(Graphics2D g2, int left, int right, int bottom, int plotH) {
-        double minY = VisualizationDataService.MIN_Y;
-        double maxY = VisualizationDataService.MAX_Y;
+        double minY = MIN_Y;
+        double maxY = MAX_Y;
         int piY = bottom - (int) Math.round(((Math.PI - minY) / (maxY - minY)) * plotH);
 
         Stroke prev = g2.getStroke();
@@ -114,11 +115,12 @@ public final class ConvergenceChartPanel extends JPanel {
     }
 
     private void drawSeries(Graphics2D g2, int left, int bottom, int plotW, int plotH) {
+        /* Convergence series plotting is disabled until convergenceSeries() is implemented on EstimationResult.
         if (result == null || result.convergenceSeries().size() <= 1) {
             return;
         }
-        double minY = VisualizationDataService.MIN_Y;
-        double maxY = VisualizationDataService.MAX_Y;
+        double minY = MIN_Y;
+        double maxY = MAX_Y;
 
         Stroke prev = g2.getStroke();
         g2.setColor(LINE_COLOR);
@@ -138,6 +140,7 @@ public final class ConvergenceChartPanel extends JPanel {
             prevY = py;
         }
         g2.setStroke(prev);
+        */
     }
 
     private void drawLabels(Graphics2D g2, int left, int top, int bottom, int plotW, int plotH) {
