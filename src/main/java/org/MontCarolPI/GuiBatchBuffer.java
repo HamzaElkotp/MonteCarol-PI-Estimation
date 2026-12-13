@@ -33,7 +33,10 @@ public class GuiBatchBuffer implements SimulationListener {
     }
 
     public List<SamplePoint[]> drainAvailable(int maxBatchesPerFrame) {
-        List<SamplePoint[]> drained = new ArrayList<>(maxBatchesPerFrame);
+        if (maxBatchesPerFrame <= 0) {
+            return List.of();
+        }
+        List<SamplePoint[]> drained = new ArrayList<>(Math.min(maxBatchesPerFrame, queue.size()));
         queue.drainTo(drained, maxBatchesPerFrame);
         return drained;
     }

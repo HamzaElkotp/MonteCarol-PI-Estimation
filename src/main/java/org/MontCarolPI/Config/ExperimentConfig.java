@@ -13,6 +13,10 @@ public record ExperimentConfig(
         boolean recordOnly
 ) {
     public ExperimentConfig {
-        validateFullConfig(this);
+        validateTotalPoints(totalPoints);
+        validateThread(threads);
+        validateNumTasks(numTasks);
+        validateRunTypeAndThreads(runType, threads);
+        validateUpdateInterval(updateInterval);
     }
 }
