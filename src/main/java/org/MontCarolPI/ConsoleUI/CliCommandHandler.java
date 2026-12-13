@@ -51,10 +51,6 @@ public class CliCommandHandler {
                     handleRun(parts);
                     yield true;
                 }
-                case "benchmark" -> {
-                    handleBenchmark();
-                    yield true;
-                }
                 case "gui" -> {
                     handleGui(parts);
                     yield true;
@@ -189,10 +185,6 @@ public class CliCommandHandler {
         ui.printInfo(String.format("Running Experiment #%d (%s | %,d pts | %d threads | %d tasks)",
                 id, config.runType(), config.totalPoints(), config.threads(), config.numTasks()));
         executeExperiment("EXPERIMENT #" + id, config);
-    }
-
-    private void handleBenchmark() {
-        ui.printInfo("Benchmark mode is not implemented yet.");
     }
 
     private void handleGui(String[] parts) {

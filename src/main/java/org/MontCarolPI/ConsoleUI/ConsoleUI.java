@@ -88,7 +88,6 @@ public class ConsoleUI {
                 {"list", "Show all saved experiments in a table"},
                 {"create", "Configure and run a new experiment"},
                 {"run <id|all>", "Run a saved experiment by ID, or all sequentially"},
-                {"benchmark", "Run sequential vs parallel benchmark (coming soon)"},
                 {"gui", "Open the real-time visualization GUI window"},
                 {"menu", "Show this command page again"},
                 {"exit", "Quit the application"}
