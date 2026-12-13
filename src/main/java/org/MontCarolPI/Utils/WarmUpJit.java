@@ -4,7 +4,7 @@ import org.MontCarolPI.Config.ExperimentConfig;
 import org.MontCarolPI.Estimator.ParallelEngine;
 import org.MontCarolPI.Estimator.SequentialEngine;
 import org.MontCarolPI.Experiment.RunType;
-import org.MontCarolPI.SimulationListener;
+import org.MontCarolPI.ui.SimulationListener;
 
 public final class WarmUpJit {
     private static final int DEFAULT_ITERATIONS = 5;

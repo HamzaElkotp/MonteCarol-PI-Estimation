@@ -7,7 +7,7 @@ import org.MontCarolPI.Estimator.BenchmarkResult;
 import org.MontCarolPI.Estimator.EstimationResult;
 import org.MontCarolPI.Estimator.ParallelEngine;
 import org.MontCarolPI.Estimator.SequentialEngine;
-import org.MontCarolPI.SimulationListener;
+import org.MontCarolPI.ui.SimulationListener;
 import org.MontCarolPI.Utils.ExperimentStoreUtils;
 
 public class ExperimentController {

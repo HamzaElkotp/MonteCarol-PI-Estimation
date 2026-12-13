@@ -2,7 +2,7 @@ package org.MontCarolPI.Estimator;
 
 import org.MontCarolPI.Config.ExperimentConfig;
 import org.MontCarolPI.Config.ExperimentConfigValidator;
-import org.MontCarolPI.SimulationListener;
+import org.MontCarolPI.ui.SimulationListener;
 import org.MontCarolPI.Utils.MonteCarloMath;
 
 import java.util.ArrayList;

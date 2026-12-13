@@ -3,7 +3,7 @@ package org.MontCarolPI.Estimator;
 import org.MontCarolPI.Config.BenchmarkConfig;
 import org.MontCarolPI.Config.ExperimentConfig;
 import org.MontCarolPI.Experiment.RunType;
-import org.MontCarolPI.SimulationListener;
+import org.MontCarolPI.ui.SimulationListener;
 import org.MontCarolPI.Utils.WarmUpJit;
 
 import java.util.ArrayList;

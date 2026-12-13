@@ -1,6 +1,6 @@
 package org.MontCarolPI.Estimator;
 
-import org.MontCarolPI.SimulationListener;
+import org.MontCarolPI.ui.SimulationListener;
 import org.MontCarolPI.Utils.MonteCarloMath;
 import org.MontCarolPI.Utils.MonteCarloMath.Point;
 

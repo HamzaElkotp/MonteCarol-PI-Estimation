@@ -1,4 +1,4 @@
-package org.MontCarolPI;
+package org.MontCarolPI.ui;
 
 import org.MontCarolPI.Estimator.SamplePoint;
 

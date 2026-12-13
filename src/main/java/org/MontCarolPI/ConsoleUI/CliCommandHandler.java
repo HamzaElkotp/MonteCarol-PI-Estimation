@@ -6,7 +6,7 @@ import org.MontCarolPI.Estimator.BenchmarkResult;
 import org.MontCarolPI.Estimator.EstimationResult;
 import org.MontCarolPI.Experiment.ExperimentController;
 import org.MontCarolPI.Experiment.RunType;
-import org.MontCarolPI.SimulationListener;
+import org.MontCarolPI.ui.SimulationListener;
 import org.MontCarolPI.Utils.ExperimentStoreUtils;
 import org.MontCarolPI.Utils.ExperimentStoreUtils.StoredExperiment;
 import org.MontCarolPI.ui.PiExperimentGui;
