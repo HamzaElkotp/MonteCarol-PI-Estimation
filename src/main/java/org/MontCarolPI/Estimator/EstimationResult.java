@@ -6,4 +6,4 @@ public record EstimationResult(
         long hits,
         long totalPoints,
         long elapsedNanos
-) {}
+) { }
