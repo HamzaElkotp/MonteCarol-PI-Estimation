@@ -18,7 +18,7 @@ import java.util.List;
 public final class PiExperimentGui extends JFrame {
 
     private static final int BUFFER_MAX_BATCHES = 256;
-    private static final int MAX_BATCHES_PER_TICK = 64;
+    private static final int MAX_BATCHES_PER_TICK = 2;
 
     private static PiExperimentGui instance;
 
