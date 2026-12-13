@@ -54,6 +54,17 @@ public final class ExperimentStoreUtils {
         return load(id, updateInterval, DEFAULT_STORE_PATH);
     }
 
+    public static synchronized List<StoredExperiment> listAll() {
+        return listAll(DEFAULT_STORE_PATH);
+    }
+
+    static synchronized List<StoredExperiment> listAll(Path storePath) {
+        if (!Files.exists(storePath)) {
+            return List.of();
+        }
+        return List.copyOf(readStore(storePath).experiments);
+    }
+
     static synchronized ExperimentConfig load(int id, double updateInterval, Path storePath) {
         ExperimentConfigValidator.validateUpdateInterval(updateInterval);
         if (!Files.exists(storePath)) {
@@ -181,7 +192,7 @@ public final class ExperimentStoreUtils {
         }
     }
 
-    private record StoredExperiment(int id, long totalPoints, RunType runType, int threads, int numTasks) {}
+    public record StoredExperiment(int id, long totalPoints, RunType runType, int threads, int numTasks) {}
 
     private static final class JsonParser {
         private final String input;

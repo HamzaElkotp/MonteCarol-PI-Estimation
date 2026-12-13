@@ -8,6 +8,8 @@ import org.MontCarolPI.Experiment.ExperimentController;
 import org.MontCarolPI.Experiment.RunType;
 import org.MontCarolPI.GuiBatchBuffer;
 import org.MontCarolPI.SimulationListener;
+import org.MontCarolPI.Utils.ExperimentStoreUtils;
+import org.MontCarolPI.Utils.ExperimentStoreUtils.StoredExperiment;
 
 import javax.swing.*;
 import java.awt.*;
@@ -22,6 +24,7 @@ public final class PiExperimentGui extends JFrame {
 
     private static PiExperimentGui instance;
 
+    private final JComboBox<StoredExperiment> storedExpCombo = new JComboBox<>();
     private final JTextField pointsField = new JTextField("1000000", 11);
     private final JComboBox<RunType> runTypeCombo = new JComboBox<>(new RunType[]{RunType.SEQUENTIAL, RunType.PARALLEL});
     private final JTextField threadsField = new JTextField("4", 4);
@@ -30,6 +33,7 @@ public final class PiExperimentGui extends JFrame {
     private final JCheckBox recordOnlyCheck = new JCheckBox("Record Only", false);
     private final JButton runBtn = new JButton("Run Experiment");
     private final JLabel statusLabel = new JLabel("Ready");
+    private boolean updatingStoredCombo = false;
 
     private final ScatterPlotPanel scatterPanel = new ScatterPlotPanel();
     private final ConvergenceChartPanel chartPanel = new ConvergenceChartPanel();
@@ -61,23 +65,34 @@ public final class PiExperimentGui extends JFrame {
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout(8, 8));
 
-        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 8));
+        JPanel topBar = new JPanel();
+        topBar.setLayout(new BoxLayout(topBar, BoxLayout.Y_AXIS));
         topBar.setBackground(new Color(242, 242, 242));
         topBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(215, 215, 215)));
 
-        topBar.add(new JLabel("Total Points:"));
-        topBar.add(pointsField);
-        topBar.add(new JLabel("Run Type:"));
-        topBar.add(runTypeCombo);
-        topBar.add(new JLabel("Threads:"));
-        topBar.add(threadsField);
-        topBar.add(new JLabel("Tasks:"));
-        topBar.add(numTasksField);
-        topBar.add(new JLabel("Interval (ms):"));
-        topBar.add(updateIntervalField);
-        topBar.add(recordOnlyCheck);
-        topBar.add(runBtn);
-        topBar.add(statusLabel);
+        JPanel configRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 6));
+        configRow.setOpaque(false);
+        configRow.add(new JLabel("Total Points:"));
+        configRow.add(pointsField);
+        configRow.add(new JLabel("Run Type:"));
+        configRow.add(runTypeCombo);
+        configRow.add(new JLabel("Threads:"));
+        configRow.add(threadsField);
+        configRow.add(new JLabel("Tasks:"));
+        configRow.add(numTasksField);
+        configRow.add(new JLabel("Interval (ms):"));
+        configRow.add(updateIntervalField);
+
+        JPanel actionRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 6));
+        actionRow.setOpaque(false);
+        actionRow.add(new JLabel("Stored Experiment:"));
+        actionRow.add(storedExpCombo);
+        actionRow.add(recordOnlyCheck);
+        actionRow.add(runBtn);
+        actionRow.add(statusLabel);
+
+        topBar.add(configRow);
+        topBar.add(actionRow);
 
         JPanel vizPanel = new JPanel(new GridLayout(1, 2, 16, 0));
         vizPanel.setBackground(Color.WHITE);
@@ -88,6 +103,22 @@ public final class PiExperimentGui extends JFrame {
         add(topBar, BorderLayout.NORTH);
         add(vizPanel, BorderLayout.CENTER);
 
+        storedExpCombo.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (value instanceof StoredExperiment exp) {
+                    setText(String.format("#%d | %s | %,d pts (%dT, %d tasks)",
+                            exp.id(), exp.runType(), exp.totalPoints(), exp.threads(), exp.numTasks()));
+                } else {
+                    setText("-- New Experiment --");
+                }
+                return this;
+            }
+        });
+        storedExpCombo.addActionListener(e -> onStoredExperimentSelected());
+        refreshStoredExperiments();
+
         runTypeCombo.setSelectedItem(RunType.PARALLEL);
         runTypeCombo.addActionListener(e -> updateRunTypeFields());
         updateRunTypeFields();
@@ -97,6 +128,72 @@ public final class PiExperimentGui extends JFrame {
         setPreferredSize(new Dimension(1280, 680));
         pack();
         setLocationRelativeTo(null);
+    }
+
+    private void refreshStoredExperiments() {
+        StoredExperiment previous = (StoredExperiment) storedExpCombo.getSelectedItem();
+        Integer previousId = previous != null ? previous.id() : null;
+
+        updatingStoredCombo = true;
+        try {
+            storedExpCombo.removeAllItems();
+            storedExpCombo.addItem(null);
+            StoredExperiment toSelect = null;
+            for (StoredExperiment exp : ExperimentStoreUtils.listAll()) {
+                storedExpCombo.addItem(exp);
+                if (previousId != null && exp.id() == previousId) {
+                    toSelect = exp;
+                }
+            }
+            storedExpCombo.setSelectedItem(toSelect);
+        } catch (RuntimeException ex) {
+            storedExpCombo.removeAllItems();
+            storedExpCombo.addItem(null);
+            storedExpCombo.setSelectedItem(null);
+        } finally {
+            updatingStoredCombo = false;
+        }
+    }
+
+    private void onStoredExperimentSelected() {
+        if (updatingStoredCombo) {
+            return;
+        }
+        StoredExperiment selected = (StoredExperiment) storedExpCombo.getSelectedItem();
+        if (selected == null) {
+            recordOnlyCheck.setEnabled(true);
+            return;
+        }
+
+        double interval = ExperimentStoreUtils.DEFAULT_UPDATE_INTERVAL;
+        try {
+            double parsed = Double.parseDouble(updateIntervalField.getText().trim());
+            if (parsed > 0 && Double.isFinite(parsed)) {
+                interval = parsed;
+            }
+        } catch (NumberFormatException ignored) {
+        }
+
+        try {
+            ExperimentConfig loaded = ExperimentStoreUtils.load(selected.id(), interval);
+            pointsField.setText(String.valueOf(loaded.totalPoints()));
+            runTypeCombo.setSelectedItem(loaded.runType());
+            updateRunTypeFields();
+            threadsField.setText(String.valueOf(loaded.threads()));
+            numTasksField.setText(String.valueOf(loaded.numTasks()));
+            updateIntervalField.setText(String.valueOf(loaded.updateInterval()));
+            recordOnlyCheck.setSelected(false);
+            recordOnlyCheck.setEnabled(false);
+        } catch (RuntimeException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Load Failed", JOptionPane.ERROR_MESSAGE);
+            updatingStoredCombo = true;
+            try {
+                storedExpCombo.setSelectedItem(null);
+            } finally {
+                updatingStoredCombo = false;
+            }
+            recordOnlyCheck.setEnabled(true);
+        }
     }
 
     private void updateRunTypeFields() {
@@ -136,6 +233,7 @@ public final class PiExperimentGui extends JFrame {
         }
 
         runBtn.setEnabled(false);
+        storedExpCombo.setEnabled(false);
         statusLabel.setText("Running...");
         scatterPanel.clear();
         chartPanel.reset(config.runType());
@@ -181,12 +279,16 @@ public final class PiExperimentGui extends JFrame {
                     chartPanel.setResult(res);
                     long ms = res.elapsedNanos() / 1_000_000L;
                     statusLabel.setText(String.format("Done (π ≈ %.6f, %d ms)", res.piEstimate(), ms));
+                    if (config.recordOnly()) {
+                        refreshStoredExperiments();
+                    }
                 } catch (Exception ex) {
                     Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
                     statusLabel.setText("Failed");
                     JOptionPane.showMessageDialog(PiExperimentGui.this, cause.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
                 } finally {
                     runBtn.setEnabled(true);
+                    storedExpCombo.setEnabled(true);
                 }
             }
         }.execute();
