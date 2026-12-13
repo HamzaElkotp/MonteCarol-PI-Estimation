@@ -32,7 +32,7 @@ public final class PiExperimentGui extends JFrame {
     private final JLabel statusLabel = new JLabel("Ready");
 
     private final ScatterPlotPanel scatterPanel = new ScatterPlotPanel();
-    // private final ConvergenceChartPanel chartPanel = new ConvergenceChartPanel();
+    private final ConvergenceChartPanel chartPanel = new ConvergenceChartPanel();
 
     private PiExperimentGui() {
         super("Monte Carlo Pi Experiment");
@@ -79,11 +79,11 @@ public final class PiExperimentGui extends JFrame {
         topBar.add(runBtn);
         topBar.add(statusLabel);
 
-        JPanel vizPanel = new JPanel(new GridLayout(1, 1, 16, 0));
+        JPanel vizPanel = new JPanel(new GridLayout(1, 2, 16, 0));
         vizPanel.setBackground(Color.WHITE);
         vizPanel.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
         vizPanel.add(scatterPanel);
-        // vizPanel.add(chartPanel);
+        vizPanel.add(chartPanel);
 
         add(topBar, BorderLayout.NORTH);
         add(vizPanel, BorderLayout.CENTER);
@@ -138,6 +138,7 @@ public final class PiExperimentGui extends JFrame {
         runBtn.setEnabled(false);
         statusLabel.setText("Running...");
         scatterPanel.clear();
+        chartPanel.reset(config.runType());
 
         final GuiBatchBuffer buffer = config.recordOnly() ? null : new GuiBatchBuffer(BUFFER_MAX_BATCHES, true);
         final SimulationListener listener = config.recordOnly() ? SimulationListener.NO_OP : buffer;
@@ -148,6 +149,7 @@ public final class PiExperimentGui extends JFrame {
                 List<SamplePoint[]> batches = buffer.drainAvailable(MAX_BATCHES_PER_TICK);
                 if (!batches.isEmpty()) {
                     scatterPanel.appendPoints(batches);
+                    chartPanel.appendBatches(batches);
                 }
             });
             drainTimer.start();
@@ -171,11 +173,12 @@ public final class PiExperimentGui extends JFrame {
                     List<SamplePoint[]> remaining = buffer.drainAvailable(Integer.MAX_VALUE);
                     if (!remaining.isEmpty()) {
                         scatterPanel.appendPoints(remaining);
+                        chartPanel.appendBatches(remaining);
                     }
                 }
                 try {
                     EstimationResult res = get();
-                    // chartPanel.setResult(res);
+                    chartPanel.setResult(res);
                     long ms = res.elapsedNanos() / 1_000_000L;
                     statusLabel.setText(String.format("Done (π ≈ %.6f, %d ms)", res.piEstimate(), ms));
                 } catch (Exception ex) {

@@ -2,10 +2,13 @@ package org.MontCarolPI.ui;
 
 import org.MontCarolPI.Estimator.ConvergencePoint;
 import org.MontCarolPI.Estimator.EstimationResult;
+import org.MontCarolPI.Estimator.SamplePoint;
+import org.MontCarolPI.Experiment.RunType;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
+import java.util.ArrayList;
 import java.util.List;
 
 public final class ConvergenceChartPanel extends JPanel {
@@ -17,10 +20,57 @@ public final class ConvergenceChartPanel extends JPanel {
     private static final Color GRID_COLOR = new Color(235, 235, 235);
     private static final Color LINE_COLOR = new Color(25, 45, 210);
 
+    private final List<ConvergencePoint> series = new ArrayList<>();
+    private long observedPoints;
+    private long insideCircle;
+    private long nextSampleAt = 10L;
+    private RunType runType;
+    private long startTimeNanos;
     private EstimationResult result;
 
     public ConvergenceChartPanel() {
         setBackground(Color.WHITE);
+    }
+
+    public void reset(RunType runType) {
+        this.series.clear();
+        this.observedPoints = 0L;
+        this.insideCircle = 0L;
+        this.nextSampleAt = 10L;
+        this.runType = runType;
+        this.startTimeNanos = System.nanoTime();
+        this.result = null;
+        repaint();
+    }
+
+    public void appendBatches(List<SamplePoint[]> batches) {
+        if (batches == null || batches.isEmpty()) {
+            return;
+        }
+        boolean added = false;
+        for (SamplePoint[] batch : batches) {
+            if (batch == null) {
+                continue;
+            }
+            for (SamplePoint p : batch) {
+                if (p == null) {
+                    continue;
+                }
+                observedPoints++;
+                if (p.inside()) {
+                    insideCircle++;
+                }
+                if (observedPoints >= nextSampleAt) {
+                    double piEstimate = 4.0 * insideCircle / observedPoints;
+                    series.add(new ConvergencePoint(observedPoints, piEstimate));
+                    nextSampleAt = Math.max(observedPoints + 1, (long) Math.ceil(observedPoints * 1.02));
+                }
+                added = true;
+            }
+        }
+        if (added) {
+            repaint();
+        }
     }
 
     public void setResult(EstimationResult result) {
@@ -49,18 +99,37 @@ public final class ConvergenceChartPanel extends JPanel {
         drawHeader(g2, w, left);
         drawAxes(g2, left, right, top, bottom, plotW, plotH);
         drawPiLine(g2, left, right, bottom, plotH);
-        drawSeries(g2, left, bottom, plotW, plotH);
+        drawSeries(g2, left, top, bottom, plotW, plotH);
         drawLabels(g2, left, top, bottom, plotW, plotH);
 
         g2.dispose();
     }
 
     private void drawHeader(Graphics2D g2, int width, int left) {
-        long displayN = result != null ? result.totalPoints() : 10_000_000L;
-        double displayPi = result != null ? result.piEstimate() : Math.PI;
-        String mode = "N/A"; // result != null ? (result.parallel() ? "Parallel" : "Sequential") : "Parallel";
-        double err = result != null ? result.absError() : 0.0;
-        long ms = result != null ? result.elapsedNanos() / 1_000_000L : 0L;
+        long displayN;
+        double displayPi;
+        double err;
+        long ms;
+
+        if (result != null) {
+            displayN = result.totalPoints();
+            displayPi = result.piEstimate();
+            err = result.absError();
+            ms = result.elapsedNanos() / 1_000_000L;
+        } else if (observedPoints > 0) {
+            displayN = observedPoints;
+            displayPi = 4.0 * insideCircle / observedPoints;
+            err = Math.abs(Math.PI - displayPi);
+            ms = Math.max(0L, (System.nanoTime() - startTimeNanos) / 1_000_000L);
+        } else {
+            displayN = 0L;
+            displayPi = 0.0;
+            err = 0.0;
+            ms = 0L;
+        }
+
+        String mode = runType == RunType.PARALLEL ? "Parallel"
+                : (runType == RunType.SEQUENTIAL ? "Sequential" : "N/A");
 
         g2.setColor(new Color(45, 45, 45));
         g2.setFont(new Font("Serif", Font.PLAIN, 22));
@@ -114,21 +183,22 @@ public final class ConvergenceChartPanel extends JPanel {
         g2.setStroke(prev);
     }
 
-    private void drawSeries(Graphics2D g2, int left, int bottom, int plotW, int plotH) {
-        /* Convergence series plotting is disabled until convergenceSeries() is implemented on EstimationResult.
-        if (result == null || result.convergenceSeries().size() <= 1) {
+    private void drawSeries(Graphics2D g2, int left, int top, int bottom, int plotW, int plotH) {
+        if (series.isEmpty() || (series.size() == 1 && observedPoints <= series.get(0).n())) {
             return;
         }
         double minY = MIN_Y;
         double maxY = MAX_Y;
 
+        Shape prevClip = g2.getClip();
         Stroke prev = g2.getStroke();
+        g2.clipRect(left, top, plotW, plotH);
         g2.setColor(LINE_COLOR);
         g2.setStroke(new BasicStroke(2.0f));
 
-        List<ConvergencePoint> series = result.convergenceSeries();
         int prevX = -1;
         int prevY = -1;
+        long lastN = 0L;
         for (ConvergencePoint pt : series) {
             double expX = Math.max(MIN_EXP, Math.min(MAX_EXP, Math.log10(Math.max(10.0, pt.n()))));
             int px = left + (int) Math.round(((expX - MIN_EXP) / (MAX_EXP - MIN_EXP)) * plotW);
@@ -138,9 +208,17 @@ public final class ConvergenceChartPanel extends JPanel {
             }
             prevX = px;
             prevY = py;
+            lastN = Math.round(pt.n());
+        }
+        if (observedPoints > lastN && observedPoints >= 10 && prevX >= 0) {
+            double latestPi = 4.0 * insideCircle / observedPoints;
+            double expX = Math.max(MIN_EXP, Math.min(MAX_EXP, Math.log10(observedPoints)));
+            int px = left + (int) Math.round(((expX - MIN_EXP) / (MAX_EXP - MIN_EXP)) * plotW);
+            int py = bottom - (int) Math.round(((latestPi - minY) / (maxY - minY)) * plotH);
+            g2.drawLine(prevX, prevY, px, py);
         }
         g2.setStroke(prev);
-        */
+        g2.setClip(prevClip);
     }
 
     private void drawLabels(Graphics2D g2, int left, int top, int bottom, int plotW, int plotH) {
