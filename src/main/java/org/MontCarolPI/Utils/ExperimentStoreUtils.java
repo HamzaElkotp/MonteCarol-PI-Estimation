@@ -1,5 +1,6 @@
 package org.MontCarolPI.Utils;
 
+import org.MontCarolPI.Config.BenchmarkConfig;
 import org.MontCarolPI.Config.ExperimentConfig;
 import org.MontCarolPI.Config.ExperimentConfigValidator;
 import org.MontCarolPI.Experiment.RunType;
@@ -39,7 +40,8 @@ public final class ExperimentStoreUtils {
                 config.totalPoints(),
                 config.runType(),
                 config.threads(),
-                config.numTasks()
+                config.numTasks(),
+                config.benchmarkConfig()
         ));
 
         writeStore(storePath, data);
@@ -80,7 +82,8 @@ public final class ExperimentStoreUtils {
                         exp.threads,
                         exp.numTasks,
                         updateInterval,
-                        false
+                        false,
+                        exp.benchmarkConfig
                 );
             }
         }
@@ -116,7 +119,8 @@ public final class ExperimentStoreUtils {
                     RunType runType = RunType.valueOf(requireString(map, "runType"));
                     int threads = requireNumber(map, "threads").intValue();
                     int numTasks = requireNumber(map, "numTasks").intValue();
-                    experiments.add(new StoredExperiment(id, totalPoints, runType, threads, numTasks));
+                    BenchmarkConfig benchmarkConfig = parseBenchmarkConfig(map.get("benchmark"));
+                    experiments.add(new StoredExperiment(id, totalPoints, runType, threads, numTasks, benchmarkConfig));
                 }
             }
             return new StoreData(counter, experiments);
@@ -152,7 +156,19 @@ public final class ExperimentStoreUtils {
                 sb.append("      \"totalPoints\": ").append(exp.totalPoints).append(",\n");
                 sb.append("      \"runType\": \"").append(exp.runType.name()).append("\",\n");
                 sb.append("      \"threads\": ").append(exp.threads).append(",\n");
-                sb.append("      \"numTasks\": ").append(exp.numTasks).append("\n");
+                sb.append("      \"numTasks\": ").append(exp.numTasks);
+                if (exp.benchmarkConfig != null) {
+                    sb.append(",\n");
+                    sb.append("      \"benchmark\": {\n");
+                    sb.append("        \"sampleSizes\": ").append(formatNumberList(exp.benchmarkConfig.sampleSizes())).append(",\n");
+                    sb.append("        \"threadCounts\": ").append(formatNumberList(exp.benchmarkConfig.threadCounts())).append(",\n");
+                    sb.append("        \"numTasks\": ").append(exp.benchmarkConfig.numTasks()).append(",\n");
+                    sb.append("        \"warmupIterations\": ").append(exp.benchmarkConfig.warmupIterations()).append(",\n");
+                    sb.append("        \"timedTrials\": ").append(exp.benchmarkConfig.timedTrials()).append("\n");
+                    sb.append("      }\n");
+                } else {
+                    sb.append("\n");
+                }
                 sb.append("    }");
                 if (i < data.experiments.size() - 1) {
                     sb.append(",");
@@ -192,7 +208,54 @@ public final class ExperimentStoreUtils {
         }
     }
 
-    public record StoredExperiment(int id, long totalPoints, RunType runType, int threads, int numTasks) {}
+    private static BenchmarkConfig parseBenchmarkConfig(Object obj) {
+        if (!(obj instanceof Map<?, ?> map)) {
+            return null;
+        }
+        List<Long> sampleSizes = new ArrayList<>();
+        if (map.get("sampleSizes") instanceof List<?> list) {
+            for (Object item : list) {
+                if (item instanceof Number n) {
+                    sampleSizes.add(n.longValue());
+                }
+            }
+        }
+        List<Integer> threadCounts = new ArrayList<>();
+        if (map.get("threadCounts") instanceof List<?> list) {
+            for (Object item : list) {
+                if (item instanceof Number n) {
+                    threadCounts.add(n.intValue());
+                }
+            }
+        }
+        int numTasks = requireNumber(map, "numTasks").intValue();
+        int warmupIterations = requireNumber(map, "warmupIterations").intValue();
+        int timedTrials = requireNumber(map, "timedTrials").intValue();
+        return new BenchmarkConfig(sampleSizes, threadCounts, numTasks, warmupIterations, timedTrials);
+    }
+
+    private static String formatNumberList(List<? extends Number> values) {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < values.size(); i++) {
+            if (i > 0) sb.append(", ");
+            sb.append(values.get(i));
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    public record StoredExperiment(
+            int id,
+            long totalPoints,
+            RunType runType,
+            int threads,
+            int numTasks,
+            BenchmarkConfig benchmarkConfig
+    ) {
+        public StoredExperiment(int id, long totalPoints, RunType runType, int threads, int numTasks) {
+            this(id, totalPoints, runType, threads, numTasks, null);
+        }
+    }
 
     private static final class JsonParser {
         private final String input;
