@@ -7,6 +7,7 @@ import org.MontCarolPI.Estimator.ParallelEngine;
 import org.MontCarolPI.Estimator.PiEstimator;
 import org.MontCarolPI.Estimator.SequentialEngine;
 import org.MontCarolPI.SimulationListener;
+import org.MontCarolPI.Utils.ExperimentStoreUtils;
 
 public class ExperimentController {
     private final ExperimentConfig config;
@@ -24,6 +25,10 @@ public class ExperimentController {
 
     public EstimationResult run(SimulationListener listener) {
         ExperimentConfigValidator.validateFullConfig(config);
+
+        if (config.recordOnly()) {
+            ExperimentStoreUtils.store(config);
+        }
 
         PiEstimator estimator = switch (config.runType()) {
             case SEQUENTIAL -> SequentialEngine.getInstance();

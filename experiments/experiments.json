@@ -1,0 +1,47 @@
+{
+  "counter": 7,
+  "experiments": [
+    {
+      "id": 1,
+      "totalPoints": 1000000,
+      "runType": "PARALLEL",
+      "threads": 4,
+      "numTasks": 8
+    },
+    {
+      "id": 2,
+      "totalPoints": 6000000,
+      "runType": "PARALLEL",
+      "threads": 4,
+      "numTasks": 8
+    },
+    {
+      "id": 3,
+      "totalPoints": 6000000,
+      "runType": "PARALLEL",
+      "threads": 4,
+      "numTasks": 8
+    },
+    {
+      "id": 4,
+      "totalPoints": 6000000,
+      "runType": "PARALLEL",
+      "threads": 4,
+      "numTasks": 8
+    },
+    {
+      "id": 5,
+      "totalPoints": 6000000,
+      "runType": "PARALLEL",
+      "threads": 4,
+      "numTasks": 8
+    },
+    {
+      "id": 6,
+      "totalPoints": 6000000,
+      "runType": "PARALLEL",
+      "threads": 4,
+      "numTasks": 8
+    }
+  ]
+}
