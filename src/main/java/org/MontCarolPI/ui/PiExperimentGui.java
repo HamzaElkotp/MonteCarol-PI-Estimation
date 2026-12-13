@@ -23,8 +23,10 @@ public final class PiExperimentGui extends JFrame {
     private static PiExperimentGui instance;
 
     private final JTextField pointsField = new JTextField("1000000", 11);
+    private final JComboBox<RunType> runTypeCombo = new JComboBox<>(new RunType[]{RunType.SEQUENTIAL, RunType.PARALLEL});
     private final JTextField threadsField = new JTextField("4", 4);
-    private final JCheckBox parallelCheck = new JCheckBox("Parallel", true);
+    private final JTextField numTasksField = new JTextField("8", 4);
+    private final JTextField updateIntervalField = new JTextField("16.0", 5);
     private final JCheckBox recordOnlyCheck = new JCheckBox("Record Only", false);
     private final JButton runBtn = new JButton("Run Experiment");
     private final JLabel statusLabel = new JLabel("Ready");
@@ -65,9 +67,14 @@ public final class PiExperimentGui extends JFrame {
 
         topBar.add(new JLabel("Total Points:"));
         topBar.add(pointsField);
+        topBar.add(new JLabel("Run Type:"));
+        topBar.add(runTypeCombo);
         topBar.add(new JLabel("Threads:"));
         topBar.add(threadsField);
-        topBar.add(parallelCheck);
+        topBar.add(new JLabel("Tasks:"));
+        topBar.add(numTasksField);
+        topBar.add(new JLabel("Interval (ms):"));
+        topBar.add(updateIntervalField);
         topBar.add(recordOnlyCheck);
         topBar.add(runBtn);
         topBar.add(statusLabel);
@@ -81,6 +88,9 @@ public final class PiExperimentGui extends JFrame {
         add(topBar, BorderLayout.NORTH);
         add(vizPanel, BorderLayout.CENTER);
 
+        runTypeCombo.setSelectedItem(RunType.PARALLEL);
+        runTypeCombo.addActionListener(e -> updateRunTypeFields());
+        updateRunTypeFields();
         runBtn.addActionListener(e -> onRunClicked());
 
         setMinimumSize(new Dimension(1120, 620));
@@ -89,14 +99,25 @@ public final class PiExperimentGui extends JFrame {
         setLocationRelativeTo(null);
     }
 
+    private void updateRunTypeFields() {
+        RunType selected = (RunType) runTypeCombo.getSelectedItem();
+        boolean isParallel = selected == RunType.PARALLEL;
+        threadsField.setEnabled(isParallel);
+        numTasksField.setEnabled(isParallel);
+        if (!isParallel) {
+            threadsField.setText("1");
+            numTasksField.setText("1");
+        }
+    }
+
     private void onRunClicked() {
         ExperimentConfig config;
         try {
             long totalPoints = Long.parseLong(pointsField.getText().trim());
-            int threads = Integer.parseInt(threadsField.getText().trim());
-            RunType runType = parallelCheck.isSelected() ? RunType.PARALLEL : RunType.SEQUENTIAL;
-            int numTasks = runType == RunType.SEQUENTIAL ? 1 : Math.max(1, threads);
-            double updateInterval = 16.0;
+            RunType runType = (RunType) runTypeCombo.getSelectedItem();
+            int threads = runType == RunType.SEQUENTIAL ? 1 : Integer.parseInt(threadsField.getText().trim());
+            int numTasks = runType == RunType.SEQUENTIAL ? 1 : Integer.parseInt(numTasksField.getText().trim());
+            double updateInterval = Double.parseDouble(updateIntervalField.getText().trim());
             boolean recordOnly = recordOnlyCheck.isSelected();
 
             ExperimentConfigValidator.validateTotalPoints(totalPoints);
