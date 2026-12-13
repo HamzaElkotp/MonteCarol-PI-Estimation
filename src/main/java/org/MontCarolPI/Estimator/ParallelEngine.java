@@ -2,6 +2,7 @@ package org.MontCarolPI.Estimator;
 
 import org.MontCarolPI.Config.ExperimentConfig;
 import org.MontCarolPI.Config.ExperimentConfigValidator;
+import org.MontCarolPI.SimulationListener;
 import org.MontCarolPI.Utils.MonteCarloMath;
 
 import java.util.ArrayList;
@@ -14,13 +15,18 @@ import java.util.concurrent.Future;
 public class ParallelEngine implements PiEstimator {
 
     private static final ParallelEngine INSTANCE = new ParallelEngine();
+    private static final int BATCH_SIZE = 1024;
 
     private ParallelEngine(){}
 
     public static ParallelEngine getInstance() {return INSTANCE;}
 
     @Override
-    public EstimationResult estimate(ExperimentConfig config){
+    public EstimationResult estimate(ExperimentConfig config) {
+        return estimate(config, SimulationListener.NO_OP);
+    }
+
+    public EstimationResult estimate(ExperimentConfig config, SimulationListener listener){
         ExperimentConfigValidator.validateFullConfig(config);
 
         final long startTime = System.nanoTime();
@@ -39,7 +45,7 @@ public class ParallelEngine implements PiEstimator {
             if(rem>0){
                 finalTaskSize++; rem--;
             }
-            tasks.add(new PiWorkerTask(finalTaskSize));
+            tasks.add(new PiWorkerTask(finalTaskSize, BATCH_SIZE, listener));
         }
 
         long totalHitPoints=0;
@@ -52,7 +58,7 @@ public class ParallelEngine implements PiEstimator {
         } catch (ExecutionException e){
             throw new IllegalStateException("Worker failed during estimation", e.getCause());
         } finally {
-            pool.shutdownNow();
+            pool.shutdown();
         }
         long elapsedNanos = System.nanoTime() - startTime;
         double ePI = MonteCarloMath.estimatePI(config.totalPoints(), totalHitPoints);
