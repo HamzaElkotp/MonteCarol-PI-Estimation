@@ -10,8 +10,20 @@ public record ExperimentConfig(
         int threads,
         int numTasks,
         double updateInterval,
-        boolean recordOnly
+        boolean recordOnly,
+        BenchmarkConfig benchmarkConfig
 ) {
+    public ExperimentConfig(
+            long totalPoints,
+            RunType runType,
+            int threads,
+            int numTasks,
+            double updateInterval,
+            boolean recordOnly
+    ) {
+        this(totalPoints, runType, threads, numTasks, updateInterval, recordOnly, null);
+    }
+
     public ExperimentConfig {
         validateTotalPoints(totalPoints);
         validateThread(threads);

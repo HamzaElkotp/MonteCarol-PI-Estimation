@@ -41,5 +41,27 @@ public final class ExperimentConfigValidator {
         validateNumTasks(config.numTasks());
         validateRunTypeAndThreads(config.runType(), config.threads());
         validateUpdateInterval(config.updateInterval());
+        if (config.runType() == RunType.BENCHMARK && config.benchmarkConfig() != null) {
+            validateBenchmarkConfig(config.benchmarkConfig());
+        }
+    }
+
+    public static void validateBenchmarkConfig(BenchmarkConfig benchmarkConfig) {
+        if (benchmarkConfig == null) {
+            throw new IllegalArgumentException("BenchmarkConfig cannot be null");
+        }
+        if (benchmarkConfig.sampleSizes() == null || benchmarkConfig.sampleSizes().isEmpty()) {
+            throw new IllegalArgumentException("Sample sizes cannot be empty");
+        }
+        if (benchmarkConfig.threadCounts() == null || benchmarkConfig.threadCounts().size() < 2) {
+            throw new IllegalArgumentException("At least 2 distinct thread counts are required");
+        }
+        validateNumTasks(benchmarkConfig.numTasks());
+        if (benchmarkConfig.warmupIterations() < 0) {
+            throw new IllegalArgumentException("Warm-up iterations cannot be negative");
+        }
+        if (benchmarkConfig.timedTrials() < 1) {
+            throw new IllegalArgumentException("Timed trials must be at least 1");
+        }
     }
 }
