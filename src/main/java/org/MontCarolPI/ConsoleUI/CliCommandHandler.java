@@ -2,16 +2,25 @@ package org.MontCarolPI.ConsoleUI;
 
 import org.MontCarolPI.Config.ConfigReader;
 import org.MontCarolPI.Config.ExperimentConfig;
+import org.MontCarolPI.Estimator.BenchmarkResult;
 import org.MontCarolPI.Estimator.EstimationResult;
 import org.MontCarolPI.Experiment.ExperimentController;
+import org.MontCarolPI.Experiment.RunType;
 import org.MontCarolPI.SimulationListener;
 import org.MontCarolPI.Utils.ExperimentStoreUtils;
 import org.MontCarolPI.Utils.ExperimentStoreUtils.StoredExperiment;
 import org.MontCarolPI.ui.PiExperimentGui;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class CliCommandHandler {
@@ -220,6 +229,13 @@ public class CliCommandHandler {
                 ui.printSuccess("Experiment saved:", "Configuration has been stored in the experiment store.");
             }
 
+            if (config.runType() == RunType.BENCHMARK && controller.getLastBenchmarkResult() != null) {
+                BenchmarkResult benchResult = controller.getLastBenchmarkResult();
+                Path csvPath = exportBenchmarkCsv(benchResult);
+                ui.printBenchmarkResults(benchResult, csvPath);
+                return;
+            }
+
             Map<String, String> summary = new LinkedHashMap<>();
             summary.put("Run Type", config.runType().name());
             summary.put("Pi Estimate", String.format("%.8f", result.piEstimate()));
@@ -235,6 +251,39 @@ public class CliCommandHandler {
             ui.printError("Unsupported mode:", ex.getMessage());
         } catch (RuntimeException ex) {
             ui.printError("Execution failed:", ex.getMessage());
+        }
+    }
+
+    private Path exportBenchmarkCsv(BenchmarkResult result) {
+        try {
+            Path dir = Path.of("experiments");
+            Files.createDirectories(dir);
+            String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
+            Path csvPath = dir.resolve("benchmark_" + stamp + ".csv");
+
+            StringBuilder sb = new StringBuilder();
+            sb.append("samples,threads,numTasks,seqMs,parMs,speedup,seqPi,parPi,seqErr,parErr,agreed\n");
+            for (BenchmarkResult.BenchmarkRow row : result.rows()) {
+                sb.append(String.format(Locale.US,
+                        "%d,%d,%d,%.4f,%.4f,%.4f,%.8f,%.8f,%.8f,%.8f,%b%n",
+                        row.samples(),
+                        row.threads(),
+                        row.numTasks(),
+                        row.seqMs(),
+                        row.parMs(),
+                        row.speedup(),
+                        row.seqPi(),
+                        row.parPi(),
+                        row.seqErr(),
+                        row.parErr(),
+                        row.statisticallyAgreed()
+                ));
+            }
+            Files.writeString(csvPath, sb.toString(), StandardCharsets.UTF_8);
+            return csvPath;
+        } catch (IOException ex) {
+            ui.printWarning("CSV export failed:", ex.getMessage());
+            return null;
         }
     }
 }

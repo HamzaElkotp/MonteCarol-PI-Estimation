@@ -1,7 +1,12 @@
 package org.MontCarolPI.ConsoleUI;
 
+import org.MontCarolPI.Estimator.BenchmarkResult;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
@@ -246,6 +251,54 @@ public class ConsoleUI {
         }
     }
 
+    public List<Long> promptLongList(String label, String hint, String defaultCsv, Consumer<List<Long>> validator) {
+        while (true) {
+            printPromptHeader(label, hint, defaultCsv);
+            String input = scanner.nextLine().trim();
+            String raw = input.isEmpty() ? defaultCsv : input;
+            try {
+                String[] tokens = raw.split("[,\\s]+");
+                List<Long> values = new ArrayList<>();
+                for (String token : tokens) {
+                    if (!token.isEmpty()) {
+                        values.add(Long.parseLong(token));
+                    }
+                }
+                if (validator != null) validator.accept(values);
+                printInputAccepted(values.toString());
+                return values;
+            } catch (NumberFormatException e) {
+                printError("Invalid list:", "Enter comma-separated positive integers (e.g. 100000, 1000000, 10000000).");
+            } catch (IllegalArgumentException e) {
+                printError("Invalid input:", e.getMessage());
+            }
+        }
+    }
+
+    public List<Integer> promptIntList(String label, String hint, String defaultCsv, Consumer<List<Integer>> validator) {
+        while (true) {
+            printPromptHeader(label, hint, defaultCsv);
+            String input = scanner.nextLine().trim();
+            String raw = input.isEmpty() ? defaultCsv : input;
+            try {
+                String[] tokens = raw.split("[,\\s]+");
+                List<Integer> values = new ArrayList<>();
+                for (String token : tokens) {
+                    if (!token.isEmpty()) {
+                        values.add(Integer.parseInt(token));
+                    }
+                }
+                if (validator != null) validator.accept(values);
+                printInputAccepted(values.toString());
+                return values;
+            } catch (NumberFormatException e) {
+                printError("Invalid list:", "Enter comma-separated integers (e.g. 2, 4, 8).");
+            } catch (IllegalArgumentException e) {
+                printError("Invalid input:", e.getMessage());
+            }
+        }
+    }
+
     public <E extends Enum<E>> E promptEnum(String label, Class<E> enumClass) {
         E[] constants = enumClass.getEnumConstants();
         String[] names = Arrays.stream(constants).map(Enum::name).toArray(String[]::new);
@@ -317,6 +370,66 @@ public class ConsoleUI {
         );
 
         System.out.println(bottomBorder);
+    }
+
+    public void printBenchmarkResults(BenchmarkResult result, Path csvPath) {
+        System.out.println();
+        printBanner(
+                "⚡ BENCHMARK RESULTS // SEQUENTIAL VS PARALLEL",
+                String.format(Locale.US, "Warm-up: %d | Trials/Config: %d | Tasks: %d",
+                        result.config().warmupIterations(),
+                        result.config().timedTrials(),
+                        result.config().numTasks())
+        );
+
+        List<String[]> tableRows = new ArrayList<>(result.rows().size());
+        for (BenchmarkResult.BenchmarkRow row : result.rows()) {
+            tableRows.add(new String[]{
+                    String.format(Locale.US, "%,d", row.samples()),
+                    String.valueOf(row.threads()),
+                    String.format(Locale.US, "%.2f", row.seqMs()),
+                    String.format(Locale.US, "%.2f", row.parMs()),
+                    String.format(Locale.US, "%.2fx", row.speedup()),
+                    String.format(Locale.US, "%.6f", row.seqPi()),
+                    String.format(Locale.US, "%.6f", row.parPi()),
+                    String.format(Locale.US, "%.6f", row.seqErr()),
+                    String.format(Locale.US, "%.6f", row.parErr()),
+                    row.statisticallyAgreed() ? "PASS" : "WARN"
+            });
+        }
+
+        printTable(
+                "BENCHMARK COMPARISON (" + result.rows().size() + " CONFIGURATIONS)",
+                new String[]{"N", "THREADS", "SEQ (ms)", "PAR (ms)", "SPEEDUP", "SEQ PI", "PAR PI", "SEQ ERR", "PAR ERR", "AGREE"},
+                tableRows,
+                new boolean[]{true, true, true, true, true, true, true, true, true, false}
+        );
+
+        if (result.allAgreed()) {
+            printSuccess("Statistical Agreement:", "All sequential and parallel π estimates agree within 4σ Monte Carlo error bounds.");
+        } else {
+            printWarning("Statistical Agreement:", "One or more configurations exceeded 4σ Monte Carlo error bounds.");
+        }
+
+        if (csvPath != null) {
+            printInfo("CSV evidence exported to: " + csvPath.toAbsolutePath());
+        }
+
+        if (!result.sampleSummaries().isEmpty()) {
+            BenchmarkResult.SampleSummary first = result.sampleSummaries().get(0);
+            BenchmarkResult.SampleSummary last = result.sampleSummaries().get(result.sampleSummaries().size() - 1);
+            int threadsA = result.threadsA();
+            int threadsB = result.threadsB();
+            System.out.printf(
+                    Locale.US,
+                    "%nSummary: error dropped from %.6f (N=%d) to %.6f (N=%d). At N=%d, %dT gave %.2fx (%d ms) vs %dT %.2fx (%d ms).%n%n",
+                    first.seqErr(), first.samples(),
+                    last.seqErr(), last.samples(),
+                    last.samples(),
+                    threadsA, last.speedupA(), last.parAMs(),
+                    threadsB, last.speedupB(), last.parBMs()
+            );
+        }
     }
 
     // ==================== PRIVATE FEEDBACK HELPERS ====================
